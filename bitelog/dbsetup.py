@@ -1,4 +1,4 @@
-"""Create a fresh BiteLog database from the Phase 02 SQL files.
+"""Create a fresh BiteLog database from the project SQL files.
 
 Used by ``scripts/setup_database.py`` (for teammates) and by the integration
 tests (to build an isolated ``bitelog_test`` database).
@@ -7,7 +7,7 @@ Safety rules:
   * It only ever CREATEs a database that does not exist yet.
   * It will DROP a database only when ``recreate=True`` AND the name contains
     "test" - so it can never drop ``bitelog`` or a teammate's database.
-  * The Phase 02 SQL files are read, never modified.
+  * The SQL files are read, never modified.
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ import psycopg
 from psycopg import sql
 
 ROOT = Path(__file__).resolve().parent.parent
-PHASE02_DIR = ROOT / "database" / "phase02"
+PHASE02_DIR = ROOT / "database" / "phase02"   # original Phase 02 scripts (cuisne_name)
+PHASE03_DIR = ROOT / "database" / "phase03"   # same scripts with cuisine_name
 MIGRATIONS_DIR = ROOT / "database" / "migrations"
 SEED_FILES = ["schema.sql", "data_population.sql", "junction_population.sql"]
 VALID_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
@@ -61,10 +62,13 @@ def run_sql_file(conninfo: str, path: Path) -> list[str]:
     return notices
 
 
-def build_database(admin_conninfo: str, name: str, recreate: bool = False) -> list[str]:
+def build_database(admin_conninfo: str, name: str, recreate: bool = False,
+                   source: Path = PHASE03_DIR) -> list[str]:
+    """Create ``name`` and load schema + seed data. ``source`` defaults to the
+    Phase 03 scripts; pass PHASE02_DIR to get the original Phase 02 schema."""
     create_database(admin_conninfo, name, recreate=recreate)
     target = with_dbname(admin_conninfo, name)
     notices: list[str] = []
     for filename in SEED_FILES:
-        notices += run_sql_file(target, PHASE02_DIR / filename)
+        notices += run_sql_file(target, source / filename)
     return notices

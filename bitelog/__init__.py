@@ -40,7 +40,10 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
     def health():
         try:
             db.ping()
-            return jsonify(status="ok", database="connected")
+            if not db.schema_is_current():
+                return jsonify(status="error", database="connected",
+                               schema="outdated: run database/migrations/001_rename_cuisne_name.sql"), 503
+            return jsonify(status="ok", database="connected", schema="current")
         except DatabaseUnavailable:
             return jsonify(status="error", database="unavailable"), 503
 

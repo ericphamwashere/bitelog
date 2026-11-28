@@ -3,7 +3,7 @@
 Unit tests use FakeDatabase (no PostgreSQL needed).
 
 Integration tests build their OWN database (default name ``bitelog_test``)
-from the Phase 02 SQL files, so they never write to ``bitelog``. They are
+from the Phase 03 SQL files (database/phase03), so they never write to ``bitelog``. They are
 skipped automatically when PostgreSQL is not reachable. A guard records the
 row counts of the main database (BITELOG_DB_NAME, default ``bitelog``)
 before the test session and fails if they changed afterwards.
@@ -35,11 +35,11 @@ MIGRATION_TEST_DB = TEST_DB + "_migration"
 class FakeDatabase:
     """Records every query + params and returns canned rows."""
 
-    def __init__(self, rows=None, fail=False, cuisine_column="cuisne_name"):
+    def __init__(self, rows=None, fail=False, schema_current=True):
         self.rows = rows or {}
         self.fail = fail
         self.calls: list[tuple[str, object]] = []
-        self._col = cuisine_column
+        self.schema_current = schema_current
 
     def _text(self, query):
         if isinstance(query, str):
@@ -60,10 +60,10 @@ class FakeDatabase:
         rows = self.fetch_all(query, params)
         return rows[0] if rows else None
 
-    def cuisine_name_column(self):
+    def schema_is_current(self):
         if self.fail:
             raise DatabaseUnavailable("connection refused (fake)")
-        return self._col
+        return self.schema_current
 
     def ping(self):
         return self.fetch_one("SELECT 1 AS ok") is not None or not self.fail

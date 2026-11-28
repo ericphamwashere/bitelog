@@ -1,5 +1,5 @@
 """Integration tests for Restaurant Search & View against a real, isolated
-PostgreSQL database (bitelog_test) built from the Phase 02 SQL files."""
+PostgreSQL database (bitelog_test) built from the Phase 03 SQL files."""
 
 import re
 
@@ -28,7 +28,7 @@ def test_database_connection(real_db):
 
 
 def test_health_endpoint(client):
-    assert client.get("/health").get_json() == {"status": "ok", "database": "connected"}
+    assert client.get("/health").get_json() == {"status": "ok", "database": "connected", "schema": "current"}
 
 
 # ---- listing ------------------------------------------------------------

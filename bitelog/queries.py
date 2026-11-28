@@ -1,8 +1,8 @@
 """Read-only SQL for Restaurant Search & View (owner: Eric Pham).
 
-All user-supplied values are passed as bound parameters. The only pieces of
-SQL text that vary are chosen from fixed whitelists (sort order and the
-cuisines name column), never from raw input.
+All user-supplied values are passed as bound parameters. The only piece of
+SQL text that varies is the ORDER BY clause, chosen from a fixed whitelist.
+Requires migration 001 (cuisines.cuisine_name).
 """
 
 from __future__ import annotations
@@ -66,22 +66,18 @@ def list_cities(db: Database) -> list[str]:
 
 def list_cuisines(db: Database) -> list[str]:
     """Cuisines that are linked to at least one restaurant."""
-    col = sql.Identifier(db.cuisine_name_column())
-    query = sql.SQL(
-        """
-        SELECT DISTINCT c.{col} AS cuisine
+    query = """
+        SELECT DISTINCT c.cuisine_name AS cuisine
         FROM cuisines c
         JOIN restaurant_cuisine rc ON rc.cuisine_id = c.cuisine_id
         ORDER BY 1
-        """
-    ).format(col=col)
+    """
     return [r["cuisine"] for r in db.fetch_all(query)]
 
 
 def search_restaurants(db: Database, filters: SearchFilters) -> list[dict]:
     """Restaurants matching every active filter, with their cuisines and a
     rating summary. Filters are combined with AND."""
-    col = sql.Identifier(db.cuisine_name_column())
     order_by = SORT_OPTIONS.get(filters.sort, SORT_OPTIONS[DEFAULT_SORT])[1]
     query = sql.SQL(
         """
@@ -92,7 +88,7 @@ def search_restaurants(db: Database, filters: SearchFilters) -> list[dict]:
                COALESCE(dc.dish_count, 0) AS dish_count
         FROM restaurants r
         LEFT JOIN LATERAL (
-            SELECT array_agg(c.{col} ORDER BY c.{col}) AS cuisines
+            SELECT array_agg(c.cuisine_name ORDER BY c.cuisine_name) AS cuisines
             FROM restaurant_cuisine rc
             JOIN cuisines c ON c.cuisine_id = rc.cuisine_id
             WHERE rc.restaurant_id = r.restaurant_id
@@ -113,10 +109,10 @@ def search_restaurants(db: Database, filters: SearchFilters) -> list[dict]:
                 FROM restaurant_cuisine rc2
                 JOIN cuisines c2 ON c2.cuisine_id = rc2.cuisine_id
                 WHERE rc2.restaurant_id = r.restaurant_id
-                  AND LOWER(c2.{col}) = LOWER(%(cuisine)s)))
+                  AND LOWER(c2.cuisine_name) = LOWER(%(cuisine)s)))
         ORDER BY {order_by}
         """
-    ).format(col=col, order_by=order_by)
+    ).format(order_by=order_by)
     params = {
         "q": filters.q,
         "pattern": like_pattern(filters.q),
@@ -127,13 +123,11 @@ def search_restaurants(db: Database, filters: SearchFilters) -> list[dict]:
 
 
 def get_restaurant(db: Database, restaurant_id: int) -> dict | None:
-    col = sql.Identifier(db.cuisine_name_column())
-    query = sql.SQL(
-        """
+    query = """
         SELECT r.restaurant_id, r.name, r.address, r.city, r.state, r.zip_code,
                r.phone, r.price_level,
                COALESCE((
-                   SELECT array_agg(c.{col} ORDER BY c.{col})
+                   SELECT array_agg(c.cuisine_name ORDER BY c.cuisine_name)
                    FROM restaurant_cuisine rc
                    JOIN cuisines c ON c.cuisine_id = rc.cuisine_id
                    WHERE rc.restaurant_id = r.restaurant_id
@@ -143,8 +137,7 @@ def get_restaurant(db: Database, restaurant_id: int) -> dict | None:
                (SELECT COUNT(*) FROM saved_restaurant WHERE restaurant_id = r.restaurant_id) AS saved_count
         FROM restaurants r
         WHERE r.restaurant_id = %(id)s
-        """
-    ).format(col=col)
+    """
     return db.fetch_one(query, {"id": restaurant_id})
 
 

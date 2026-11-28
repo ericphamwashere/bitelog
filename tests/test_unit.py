@@ -52,10 +52,14 @@ def test_search_values_are_bound_parameters_not_sql_text():
     assert "%(q)s" in text and "%(city)s" in text and "%(cuisine)s" in text
 
 
-def test_cuisine_column_name_is_quoted_identifier():
-    db = FakeDatabase(cuisine_column="cuisine_name")
-    queries.search_restaurants(db, queries.SearchFilters())
-    assert '"cuisine_name"' in db.calls[-1][0]
+def test_queries_use_corrected_cuisine_column():
+    db = FakeDatabase()
+    queries.search_restaurants(db, queries.SearchFilters(cuisine="Thai"))
+    queries.list_cuisines(db)
+    queries.get_restaurant(db, 1)
+    for text, _ in db.calls:
+        assert "cuisne_name" not in text
+    assert all("cuisine_name" in text for text, _ in db.calls)
 
 
 def test_detail_queries_bind_restaurant_id():
@@ -121,6 +125,11 @@ def test_database_error_shows_friendly_page_without_internals(make_client):
 def test_health_reports_database_down(make_client):
     resp = make_client(FakeDatabase(fail=True)).get("/health")
     assert resp.status_code == 503 and resp.get_json()["database"] == "unavailable"
+
+
+def test_health_reports_outdated_schema(make_client):
+    resp = make_client(FakeDatabase(schema_current=False)).get("/health")
+    assert resp.status_code == 503 and "outdated" in resp.get_json()["schema"]
 
 
 def test_unknown_restaurant_is_404(make_client):

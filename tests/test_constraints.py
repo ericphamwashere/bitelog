@@ -41,8 +41,8 @@ CASES = [
     ("second review of same restaurant", errors.UniqueViolation, "reviews_user_id_restaurant_id_key",
      "INSERT INTO reviews (user_id, restaurant_id, rating) "
      "SELECT user_id, restaurant_id, 3 FROM reviews ORDER BY review_id LIMIT 1"),
-    ("duplicate cuisine name", errors.UniqueViolation, None,  # name differs before/after migration
-     "INSERT INTO cuisines SELECT nextval('cuisines_cuisine_id_seq'), 'Thai'"),
+    ("duplicate cuisine name", errors.UniqueViolation, "cuisines_cuisine_name_key",
+     "INSERT INTO cuisines (cuisine_name) VALUES ('Thai')"),
     ("duplicate restaurant-cuisine link", errors.UniqueViolation, "restaurant_cuisine_pkey",
      "INSERT INTO restaurant_cuisine (restaurant_id, cuisine_id) "
      "SELECT restaurant_id, cuisine_id FROM restaurant_cuisine LIMIT 1"),

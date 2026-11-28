@@ -1,4 +1,5 @@
-"""Create a NEW BiteLog database and load the Phase 02 schema + sample data.
+"""Create a NEW BiteLog database and load the Phase 03 schema + sample data
+(database/phase03: the Phase 02 scripts with cuisine_name corrected).
 
     python scripts/setup_database.py                 # creates "bitelog" if it does not exist
     python scripts/setup_database.py --name bitelog_dev

@@ -29,9 +29,8 @@ class DatabaseUnavailable(Exception):
 def conninfo_from_env(env: dict[str, str] | None = None) -> str:
     """Build a libpq connection string from BITELOG_DB_* / PG* variables.
 
-    A full DATABASE_URL wins if it is set. The password is optional: when it
-    is empty, libpq falls back to the user's pgpass file, so it never has to
-    be written into the project.
+    A full DATABASE_URL wins if it is set. If the password is empty, libpq
+    looks in the user's pgpass file (not pgAdmin's saved passwords).
     """
     env = dict(os.environ if env is None else env)
     if env.get("DATABASE_URL"):
@@ -65,7 +64,6 @@ class Database:
             open=False,
             kwargs={"autocommit": True, "row_factory": dict_row},
         )
-        self._cuisine_column: str | None = None
 
     def open(self) -> None:
         # wait=False: the app still starts (and shows a friendly error page)
@@ -97,29 +95,18 @@ class Database:
         rows = self.fetch_all(query, params)
         return rows[0] if rows else None
 
-    def cuisine_name_column(self) -> str:
-        """Return the cuisines name column: 'cuisne_name' (Phase 02 spelling)
-        or 'cuisine_name' (after the Phase 03 migration).
-
-        The result is one of two fixed strings, so it is safe to use with
-        psycopg.sql.Identifier when building queries.
-        """
-        if self._cuisine_column is None:
-            row = self.fetch_one(
-                """
-                SELECT column_name
-                FROM information_schema.columns
-                WHERE table_schema = current_schema()
-                  AND table_name = 'cuisines'
-                  AND column_name IN ('cuisine_name', 'cuisne_name')
-                ORDER BY column_name = 'cuisine_name' DESC
-                LIMIT 1
-                """
-            )
-            if row is None:
-                raise DatabaseUnavailable("cuisines name column not found")
-            self._cuisine_column = row["column_name"]
-        return self._cuisine_column
+    def schema_is_current(self) -> bool:
+        """True when migration 001 has been applied (cuisines.cuisine_name
+        exists). Databases still on the Phase 02 spelling return False."""
+        row = self.fetch_one(
+            """
+            SELECT 1 AS ok
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'cuisines' AND column_name = 'cuisine_name'
+            """
+        )
+        return row is not None
 
     def ping(self) -> bool:
         return self.fetch_one("SELECT 1 AS ok") == {"ok": 1}

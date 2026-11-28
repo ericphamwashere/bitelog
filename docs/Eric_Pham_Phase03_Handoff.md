@@ -8,7 +8,9 @@ From the Phase 02 grader feedback, I also added:
 - 21 tests that try invalid INSERTs and check that PostgreSQL rejects each one with the expected constraint
 - a migration (plus rollback) that renames `cuisne_name` to `cuisine_name`
 
-Both were tested **only** on throwaway test databases. The migration has **not** been applied to anyone's `bitelog` database.
+Both were tested on throwaway databases first. On **Nov 28, 2026** I applied the migration to **my own local** `bitelog` database. I took a verified backup beforehand, and afterwards all 152 rows were byte-identical and all 25 constraints were present. The app now uses `cuisine_name` only.
+
+**⚠ Action for each teammate:** your local `bitelog` still says `cuisne_name`. Run the migration once (README → Setup → Database), and change any SQL you wrote that uses `cuisne_name` to `cuisine_name`. Until you do, `/health` reports `"schema": "outdated"` and the restaurant pages show the database-error page.
 
 ## Where it is
 
@@ -29,15 +31,16 @@ Both were tested **only** on throwaway test databases. The migration has **not**
 | Path | Purpose |
 |---|---|
 | `bitelog/__init__.py` | `create_app()`, error pages, `/health` |
-| `bitelog/db.py` | Connection pool and `.env` config; detects `cuisne_name` vs `cuisine_name` |
+| `bitelog/db.py` | Connection pool and `.env` config; `schema_is_current()` check for migration 001 |
 | `bitelog/queries.py` | All search/view SQL (parameterized) |
 | `bitelog/restaurants.py` | Routes `/`, `/restaurants`, `/restaurants/<id>` |
 | `bitelog/filters.py` | Template helpers (price `$$`, money, initials) |
 | `bitelog/templates/`, `bitelog/static/` | Layout, pages, CSS theme, small JS |
-| `bitelog/dbsetup.py`, `scripts/setup_database.py` | Create a **new** database from the Phase 02 scripts |
-| `database/phase02/` | Unchanged copies of the Phase 02 schema and seed scripts |
+| `bitelog/dbsetup.py`, `scripts/setup_database.py` | Create a **new** database from the Phase 03 scripts |
+| `database/phase02/` | Unchanged copies of the Phase 02 schema and seed scripts (reference) |
+| `database/phase03/` | Same scripts with `cuisine_name` (used for new databases) |
 | `database/migrations/001_*` | `cuisine_name` migration and rollback |
-| `tests/` | 79 pytest tests |
+| `tests/` | 81 pytest tests |
 | `docs/screenshots/` | 11 screenshots of the running app |
 
 ## How to run and test
@@ -50,7 +53,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env      (then edit it)
 python run.py               -> http://localhost:5000
-python -m pytest -v         -> 79 passed (results in docs/test_results.txt)
+python -m pytest -v         -> 81 passed (results in docs/test_results.txt)
 ```
 
 The tests create `bitelog_test` and `bitelog_test_migration` on your local server. They never write to `bitelog`, and they fail if `bitelog`'s row counts change.
@@ -59,7 +62,7 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 
 - Reads: `restaurants`, `cuisines`, `restaurant_cuisine`, `dishes`, `reviews`, `users` (display name and username only), and `saved_restaurant` (count only).
 - Writes: none.
-- Works with either cuisines column spelling, so applying the migration won't break this feature.
+- Requires migration 001 (`cuisines.cuisine_name`). On an unmigrated database, `/health` says so instead of failing silently.
 
 ## How teammates can plug in their features
 
@@ -83,13 +86,13 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 - No login. The detail page shows reviewer names but doesn't identify the current user.
 - Shows the 5 most recent reviews per restaurant. There's no pagination, which is fine for 15 restaurants.
 - Built-in Flask dev server. That's fine for the demo; see the README for deployment notes.
-- The migration is ready but not applied. Applying it needs team agreement, and anyone's SQL that says `cuisne_name` must be updated at the same time.
+- Migration 001 is applied only to Eric's local database. Each teammate must apply it to their own copy.
 
 ## Remaining steps (team)
 
 1. Agree on the official public GitHub repo. Then I'll push this branch and open a pull request into `main`.
 2. Each teammate builds their feature on a branch, tests it, and opens a PR. Then we merge and test the combined app together.
-3. Decide whether to apply the `cuisine_name` migration to the final database and dump.
+3. Everyone applies migration 001 to their local `bitelog` and updates any SQL that uses `cuisne_name`. Make the final dump from a migrated database.
 4. Make a final database dump for the ZIP: `pg_dump -U postgres -d bitelog -f database/bitelog_dump.sql`.
 5. Record the video (10 min max, all four of us narrating), upload it to YouTube, and add the link to the report.
 6. Fill in the manual template, agree on contribution percentages, export to `GroupID.pdf`, and build the ZIP.
