@@ -18,12 +18,17 @@ Both were tested on throwaway databases first. On **Nov 28, 2026** I applied the
 
 | Commit | Description |
 |---|---|
-| `3044258` | Initial commit: add .gitignore (main) |
-| `10a2bfe` | Add Phase 02 database scripts and safe database setup helper |
-| `cbad9c4` | Add Restaurant Search & View: listing, search, filters, detail page |
-| `b148cea` | Add migration renaming cuisines.cuisne_name to cuisine_name |
-| `852081c` | Add tests: unit, search integration, constraint rejection, migration |
-| `f81b179` | Add README, screenshots, test results and proposed team roles |
+| `3d97884` | Initial commit: add .gitignore (main) |
+| `1394afd` | Add Phase 02 database scripts and safe database setup helper |
+| `1ee637e` | Add Restaurant Search & View: listing, search, filters, detail page |
+| `fed5438` | Add migration renaming cuisines.cuisne_name to cuisine_name |
+| `d0839be` | Add tests: unit, search integration, constraint rejection, migration |
+| `7e8d642` | Add README, screenshots, test results and proposed team roles |
+| `4ddc512` | Add public db.connection() helper and teammate handoff document |
+| `229a72e` | Apply cuisine_name correction across Phase 03 code, scripts and docs |
+| `797a590` | Add CONTRIBUTING guide and team workflow for the public repository |
+
+The full, current list is always available with `git log --oneline` or on GitHub.
 
 ## Files
 
