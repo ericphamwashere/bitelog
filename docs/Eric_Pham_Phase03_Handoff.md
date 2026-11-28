@@ -14,8 +14,7 @@ Both were tested on throwaway databases first. On **Nov 28, 2026** I applied the
 
 ## Where it is
 
-- Local repo: `Phase 03/bitelog-app`, branch **`feature/eric-restaurant-search`**. `main` holds only the initial `.gitignore` commit.
-- Not pushed yet. We still need to agree on the official team GitHub repo (see "Remaining steps").
+- Repository: https://github.com/ericphamwashere/bitelog, branch **`feature/eric-restaurant-search`**, with a pull request into `main`. `main` holds only the initial `.gitignore` commit until that PR is merged.
 
 | Commit | Description |
 |---|---|
@@ -90,7 +89,7 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 
 ## Remaining steps (team)
 
-1. Agree on the official public GitHub repo. Then I'll push this branch and open a pull request into `main`.
+1. Review and merge Eric's pull request into `main` (see CONTRIBUTING.md).
 2. Each teammate builds their feature on a branch, tests it, and opens a PR. Then we merge and test the combined app together.
 3. Everyone applies migration 001 to their local `bitelog` and updates any SQL that uses `cuisne_name`. Make the final dump from a migrated database.
 4. Make a final database dump for the ZIP: `pg_dump -U postgres -d bitelog -f database/bitelog_dump.sql`.

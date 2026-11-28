@@ -28,8 +28,8 @@ Every query is read-only and uses psycopg bound parameters (no string-formatted 
 **Prerequisites:** Python 3.11 or newer, PostgreSQL 17 (pgAdmin 4 is optional), and Git.
 
 ```powershell
-git clone <team-repo-url> bitelog-app
-cd bitelog-app
+git clone https://github.com/ericphamwashere/bitelog.git
+cd bitelog
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -88,6 +88,17 @@ The integration tests build their **own** databases (`bitelog_test` from the Pha
 2. **Column typo fix:** [database/migrations/001_rename_cuisne_name.sql](database/migrations/001_rename_cuisne_name.sql) renames `cuisines.cuisne_name` to `cuisine_name` and its UNIQUE constraint to `cuisines_cuisine_name_key`. A rollback script is included. It was tested on an isolated copy first, then **applied to Eric's local `bitelog` database on Nov 28, 2026**. A verified `pg_dump` backup was taken before applying it, and afterwards all 152 rows were byte-identical and all 25 constraints were present. The app now uses `cuisine_name` everywhere. **Teammates:** run the migration on your own local `bitelog` (see Setup), and change any SQL you wrote that says `cuisne_name`.
 
 The Phase 02 files in `database/phase02/` are kept byte-for-byte unchanged for reference. New databases are built from `database/phase03/`.
+
+## Working as a team
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). In short:
+- Clone the repo.
+- Create your own `feature/<name>-<feature>` branch.
+- Commit only your own work.
+- Push your branch and open a pull request into `main`.
+- Never force-push.
+
+Each person uses their own local PostgreSQL database and `.env`.
 
 ## Project layout
 
