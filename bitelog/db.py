@@ -75,6 +75,14 @@ class Database:
     def close(self) -> None:
         self._pool.close()
 
+    def connection(self):
+        """Borrow a pooled connection (for teammates' write operations):
+
+            with db.connection() as conn, conn.transaction():
+                conn.execute("INSERT ...", params)
+        """
+        return self._pool.connection(timeout=self._timeout)
+
     def fetch_all(self, query: Any, params: Sequence | dict | None = None) -> list[dict]:
         try:
             with self._pool.connection(timeout=self._timeout) as conn:

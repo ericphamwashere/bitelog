@@ -77,6 +77,14 @@ def test_database_url_takes_priority():
     assert conninfo_from_env({"DATABASE_URL": "postgresql://u@h/db", "BITELOG_DB_NAME": "x"}) == "postgresql://u@h/db"
 
 
+def test_connection_helper_borrows_from_pool():
+    from bitelog.db import Database
+    db = Database("dbname=unused")
+    sentinel = object()
+    db._pool.connection = lambda timeout: sentinel
+    assert db.connection() is sentinel
+
+
 # ---- template helpers ---------------------------------------------------
 def test_template_helpers():
     assert price_symbols(3) == "$$$" and price_symbols(None) == ""
