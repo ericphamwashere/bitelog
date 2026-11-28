@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Temporarily unavailable · BiteLog{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="empty-state error-state">
+    <h1>We can't load restaurants right now</h1>
+    <p>BiteLog couldn't reach its restaurant database. Please try again in a moment.
+       If you're running BiteLog locally, check that PostgreSQL is started and your <code>.env</code> settings are correct.</p>
+    <a class="btn btn-primary" href="{{ request.full_path if request else '/' }}">Try again</a>
+  </div>
+</div>
+{% endblock %}

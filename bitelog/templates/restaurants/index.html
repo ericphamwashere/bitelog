@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "restaurants/_rating.html" import rating, price %}
+{% block title %}{% if filters.q %}"{{ filters.q }}" · {% endif %}Restaurants · BiteLog{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <p class="eyebrow">Tempe &middot; Phoenix &middot; Mesa</p>
+    <h1>Find your next favorite bite.</h1>
+    <p class="hero-sub">Search local restaurants by name, then narrow it down by city or cuisine.</p>
+
+    <form class="search-panel" method="get" action="{{ url_for('restaurants.index') }}" role="search" id="search-form">
+      <div class="field field-search">
+        <label for="q">Restaurant name</label>
+        <div class="input-icon">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="q" name="q" value="{{ filters.q }}" maxlength="100"
+                 placeholder="e.g. Kiku Ramen House" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city" name="city" data-autosubmit>
+          <option value="">All cities</option>
+          {% for c in cities %}<option value="{{ c }}" {% if c|lower == filters.city|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="cuisine">Cuisine</label>
+        <select id="cuisine" name="cuisine" data-autosubmit>
+          <option value="">All cuisines</option>
+          {% for c in cuisines %}<option value="{{ c }}" {% if c|lower == filters.cuisine|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort" data-autosubmit data-default="{{ default_sort }}">
+          {% for key, label in sort_options.items() %}<option value="{{ key }}" {% if key == filters.sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-ghost" href="{{ url_for('restaurants.index') }}" id="reset-link">Reset</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container results" id="results" aria-live="polite">
+  <div class="results-bar">
+    <h2 class="results-count">
+      {% if results %}{{ results|length }} restaurant{{ 's' if results|length != 1 }}{% else %}No matches{% endif %}
+      {% if not filters.active %}<span class="muted">in BiteLog</span>{% endif %}
+    </h2>
+    {% if filters.active %}
+    <ul class="chips" aria-label="Active filters">
+      {% if filters.q %}<li><a class="chip" href="{{ url_without('q') }}" aria-label="Remove name filter {{ filters.q }}">Name: “{{ filters.q }}” <span aria-hidden="true">&times;</span></a></li>{% endif %}
+      {% if filters.city %}<li><a class="chip" href="{{ url_without('city') }}" aria-label="Remove city filter {{ filters.city }}">City: {{ filters.city }} <span aria-hidden="true">&times;</span></a></li>{% endif %}
+      {% if filters.cuisine %}<li><a class="chip" href="{{ url_without('cuisine') }}" aria-label="Remove cuisine filter {{ filters.cuisine }}">Cuisine: {{ filters.cuisine }} <span aria-hidden="true">&times;</span></a></li>{% endif %}
+      <li><a class="chip-clear" href="{{ url_for('restaurants.index') }}">Clear all</a></li>
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="loading-note" role="status" hidden>Searching restaurants&hellip;</div>
+
+  {% if results %}
+  <ul class="card-grid">
+    {% for r in results %}
+    <li class="card">
+      <a class="card-link" href="{{ url_for('restaurants.detail', restaurant_id=r.restaurant_id, **search_args) }}">
+        <div class="card-top">
+          <span class="monogram tone-{{ r.cuisines|tone }}" aria-hidden="true">{{ r.name|initials }}</span>
+          <div class="card-heading">
+            <h3 class="card-title">{{ r.name }}</h3>
+            <p class="card-city">{{ r.city }}, {{ r.state }}</p>
+          </div>
+          {{ price(r.price_level) }}
+        </div>
+        {% if r.cuisines %}
+        <ul class="tags" aria-label="Cuisines">{% for c in r.cuisines %}<li class="tag">{{ c }}</li>{% endfor %}</ul>
+        {% endif %}
+        <div class="card-meta">{{ rating(r.avg_rating, r.review_count) }}</div>
+        <dl class="card-facts">
+          <div><dt>Address</dt><dd>{{ r.address }}, {{ r.city }}, {{ r.state }} {{ r.zip_code }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ r.phone or 'Not listed' }}</dd></div>
+        </dl>
+        <span class="card-cta">View menu &amp; reviews <span aria-hidden="true">&rarr;</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="32" height="32"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5M8.5 11h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <h3>No restaurants match your search</h3>
+    <p>
+      We couldn't find anything
+      {%- if filters.q %} named “{{ filters.q }}”{% endif %}
+      {%- if filters.cuisine %} serving {{ filters.cuisine }}{% endif %}
+      {%- if filters.city %} in {{ filters.city }}{% endif %}.
+      Try a shorter name, check the spelling, or remove a filter.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('restaurants.index') }}">Show all restaurants</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
