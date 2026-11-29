@@ -1,29 +1,21 @@
-# BiteLog Phase 03: Proposed Role Allocation
+# BiteLog Phase 03: Team Role Allocation
 
-Only Eric's row is confirmed and finished. **Every other row is a proposal** until that teammate agrees to it. We'll fill in contribution percentages together at the end, based on the work each person actually did.
+| Team member | Role | Status | % Contribution |
+|---|---|---|---|
+| Eric Pham | Restaurant Search & View + PostgreSQL Integration | ✅ Completed (pull request #1) | Pending group agreement |
+| Andy Le | Review Management: add, edit, and delete restaurant reviews (INSERT, UPDATE, DELETE on `reviews`) | ⏳ Assigned, implementation pending. See [Andy's guide](Andy_Review_Management_Guide.md) | Pending group agreement |
+| Zoe Miller | Role not yet selected | Pending selection | Pending group agreement |
+| Adam Cabezas | Role not yet selected | Pending selection | Pending group agreement |
 
-| Team member | Responsibility | Difficulty | Deliverables | Depends on | Status | Est. % |
-|---|---|---|---|---|---|---|
-| Eric Pham | **Restaurant Search & View + PostgreSQL integration** (confirmed) | Easy–Medium | Restaurant list, name search, city/cuisine filters, detail page (menu, ratings, reviews), DB connection layer, setup script, constraint tests, `cuisine_name` migration (applied to Eric's local database), tests, manual sections, 60–90 s video segment | Phase 02 database | ✅ Done (pull request #1) | TBD by team |
-| Zoe Miller | *Proposed:* **Reviews: write, edit, delete** (INSERT/UPDATE/DELETE on `reviews`) | Medium | Add-review form on the restaurant page, edit/delete own review, error message when a constraint fails (e.g. a second review) | Eric's detail page (add a form under "Recent reviews") | ⏳ Not confirmed | TBD |
-| Andy Le | *Proposed:* **Admin restaurant management** (INSERT/UPDATE/DELETE on `restaurants`, `dishes`, `restaurant_cuisine`) | Medium | Add/edit/delete restaurant and dishes, assign cuisines; shows ON DELETE CASCADE | Eric's queries for listing | ⏳ Not confirmed | TBD |
-| Adam Cabezas | *Proposed:* **Saved lists + follows, final integration, report/video assembly** (INSERT/DELETE on `saved_restaurant`, `follow`) | Medium | "Save" button and My Saved page, follow/unfollow, merge branches, combined testing, assemble the final PDF (`GroupID.pdf`), edit the 10-min video, ZIP | All feature branches | ⏳ Not confirmed | TBD |
+## Available roles
 
-Notes:
-- Login/authentication is optional for this project. If we skip it, a simple "Acting as: <user>" dropdown (read from `users`) is enough for reviews and saved lists, and the manual can say there are no login credentials.
-- Every role above includes at least one write operation, so the team covers INSERT, UPDATE, and DELETE. Eric's part covers SELECT.
+Neither role is assigned until a teammate confirms it.
 
----
+1. **Restaurant & Dish Management:** add, edit, and delete restaurants and dishes; manage cuisine assignments (INSERT, UPDATE, DELETE on `restaurants`, `dishes`, `restaurant_cuisine`).
+2. **Saved Restaurants & User Follows:** save and unsave restaurants, follow and unfollow users (INSERT, DELETE on `saved_restaurant`, `follow`), and assist with final integration and submission.
 
-## Copy-paste version (for the group chat or a Google Doc)
+## Notes
 
-```
-BiteLog Phase 03: proposed roles (only Eric's is confirmed; change anything!)
-
-Eric: Restaurant Search & View + DB connection (SELECT). DONE (pull request #1)
-Zoe (proposed): Reviews (add / edit / delete a review). INSERT + UPDATE + DELETE
-Andy (proposed): Admin restaurants & dishes (add / edit / delete, assign cuisines). INSERT + UPDATE + DELETE
-Adam (proposed): Saved lists + follows, merge everything, final PDF + video + ZIP
-
-Due Dec 6. % contribution we'll decide together at the end.
-```
+- Eric's completed work: restaurant list, name search, city and cuisine filters, sorting, detail page (menu, ratings, reviews), database connection layer, setup script, constraint tests, the `cuisine_name` migration (applied to Eric's local database), and automated tests. The application feature uses SELECT queries only.
+- Login is optional for this project. Without it, write features can use an "Acting as" user selector read from the `users` table. The team should agree on one selector so features share it.
+- Contribution percentages will be agreed together at the end, based on the work each person actually did.

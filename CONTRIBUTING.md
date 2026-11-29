@@ -40,7 +40,7 @@ git fetch origin
 git switch -c feature/<your-name>-<feature> origin/main
 ```
 
-Examples: `feature/zoe-reviews`, `feature/andy-admin-restaurants`, `feature/adam-saved-lists`.
+Examples: `feature/andy-review-management`, `feature/<your-name>-<feature>`.
 
 ## 4. Add your feature without overwriting others
 
