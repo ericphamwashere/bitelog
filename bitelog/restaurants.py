@@ -1,0 +1,58 @@
+"""Restaurant Search & View routes (owner: Eric Pham). Read-only."""
+
+from __future__ import annotations
+
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
+
+from . import queries
+from .db import Database
+
+bp = Blueprint("restaurants", __name__)
+
+
+def _db() -> Database:
+    return current_app.extensions["bitelog_db"]
+
+
+@bp.get("/")
+def home():
+    return redirect(url_for("restaurants.index"))
+
+
+@bp.get("/restaurants")
+def index():
+    db = _db()
+    filters = queries.SearchFilters.from_args(request.args)
+    results = queries.search_restaurants(db, filters)
+    return render_template(
+        "restaurants/index.html",
+        filters=filters,
+        results=results,
+        cities=queries.list_cities(db),
+        cuisines=queries.list_cuisines(db),
+        sort_options={k: v[0] for k, v in queries.SORT_OPTIONS.items()},
+        default_sort=queries.DEFAULT_SORT,
+        search_args=_search_args(),
+    )
+
+
+def _search_args() -> dict:
+    return {k: v for k, v in request.args.items() if k in ("q", "city", "cuisine", "sort") and v}
+
+
+@bp.get("/restaurants/<int:restaurant_id>")
+def detail(restaurant_id: int):
+    db = _db()
+    restaurant = queries.get_restaurant(db, restaurant_id)
+    if restaurant is None:
+        abort(404)
+    # Keep the visitor's search so "Back to results" returns to the same list.
+    back_args = _search_args()
+    return render_template(
+        "restaurants/detail.html",
+        r=restaurant,
+        dishes=queries.get_dishes(db, restaurant_id),
+        breakdown=queries.get_rating_breakdown(db, restaurant_id),
+        reviews=queries.get_recent_reviews(db, restaurant_id),
+        back_url=url_for("restaurants.index", **back_args),
+    )

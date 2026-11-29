@@ -1,0 +1,17 @@
+{% macro rating(avg, count, size='') -%}
+  {% if count %}
+    <span class="rating {{ size }}" aria-label="Rated {{ avg }} out of 5 from {{ count }} review{{ 's' if count != 1 }}">
+      <span class="rating-star" aria-hidden="true">&#9733;</span>
+      <strong>{{ avg }}</strong>
+      <span class="muted">({{ count }} review{{ 's' if count != 1 }})</span>
+    </span>
+  {% else %}
+    <span class="rating rating-none {{ size }}">No reviews yet</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro price(level) -%}
+  {% if level %}
+    <span class="price" aria-label="Price level {{ level }} of 4"><span>{{ level|price }}</span><span class="price-off" aria-hidden="true">{{ (4 - level)|price }}</span></span>
+  {% endif %}
+{%- endmacro %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BiteLog{% endblock %}</title>
+  <meta name="description" content="BiteLog: discover restaurants in Tempe, Phoenix and Mesa.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' font-weight='700' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bitelog.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('restaurants.index') }}" aria-label="BiteLog home">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-name">Bite<span>Log</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        {# Teammates: add links for their pages here (e.g. Reviews, Saved, Log in). #}
+        <a href="{{ url_for('restaurants.index') }}"
+           {% if request.endpoint and request.endpoint.startswith('restaurants.') %}aria-current="page"{% endif %}>Restaurants</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>BiteLog &middot; CSE 412 Group 7 &middot; Fall 2026</span>
+      <span>Restaurant data served live from PostgreSQL</span>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
+</body>
+</html>

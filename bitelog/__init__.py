@@ -1,0 +1,63 @@
+"""BiteLog Flask application factory."""
+
+from __future__ import annotations
+
+import atexit
+import logging
+import os
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template
+
+from .db import Database, DatabaseUnavailable, conninfo_from_env
+
+
+def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
+    """Create the app. Tests pass in their own ``db`` object; normal runs
+    build one from environment variables (.env is loaded if present)."""
+    load_dotenv()
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "dev-only-not-secret"),
+        JSON_SORT_KEYS=False,
+    )
+    if config:
+        app.config.update(config)
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+    if db is None:
+        db = Database(conninfo_from_env())
+        db.open()
+        atexit.register(db.close)
+    app.extensions["bitelog_db"] = db
+
+    from . import filters, restaurants
+    filters.register(app)
+    app.register_blueprint(restaurants.bp)
+
+    @app.get("/health")
+    def health():
+        try:
+            db.ping()
+            if not db.schema_is_current():
+                return jsonify(status="error", database="connected",
+                               schema="outdated: run database/migrations/001_rename_cuisne_name.sql"), 503
+            return jsonify(status="ok", database="connected", schema="current")
+        except DatabaseUnavailable:
+            return jsonify(status="error", database="unavailable"), 503
+
+    @app.errorhandler(DatabaseUnavailable)
+    def database_unavailable(_exc):
+        # Details are already logged in db.py; visitors only see a friendly page.
+        return render_template("errors/database.html"), 503
+
+    @app.errorhandler(404)
+    def not_found(_exc):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(_exc):
+        return render_template("errors/500.html"), 500
+
+    return app

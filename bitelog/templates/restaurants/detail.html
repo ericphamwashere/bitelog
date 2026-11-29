@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "restaurants/_rating.html" import rating, price %}
+{% block title %}{{ r.name }} · BiteLog{% endblock %}
+
+{% block content %}
+<div class="container detail">
+  <a class="back-link" href="{{ back_url }}"><span aria-hidden="true">&larr;</span> Back to results</a>
+
+  <header class="detail-header">
+    <span class="monogram monogram-lg tone-{{ r.cuisines|tone }}" aria-hidden="true">{{ r.name|initials }}</span>
+    <div>
+      <h1>{{ r.name }}</h1>
+      <div class="detail-sub">
+        {{ rating(r.avg_rating, r.review_count, 'rating-lg') }}
+        {% if r.price_level %}<span class="dot" aria-hidden="true">&middot;</span>{{ price(r.price_level) }}{% endif %}
+        <span class="dot" aria-hidden="true">&middot;</span><span>{{ r.city }}, {{ r.state }}</span>
+      </div>
+      {% if r.cuisines %}
+      <ul class="tags" aria-label="Cuisines">{% for c in r.cuisines %}<li><a class="tag tag-link" href="{{ url_for('restaurants.index', cuisine=c) }}">{{ c }}</a></li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="detail-grid">
+    <div class="detail-main">
+      <section class="panel" aria-labelledby="menu-h">
+        <h2 id="menu-h">Menu highlights</h2>
+        {% if dishes %}
+        <ul class="menu">
+          {% for d in dishes %}
+          <li class="menu-item">
+            <div>
+              <h3>{{ d.dish_name }}</h3>
+              {% if d.description %}<p>{{ d.description }}</p>{% endif %}
+            </div>
+            <span class="menu-price">{{ d.price|money if d.price is not none else 'Market price' }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No dishes have been added for this restaurant yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel" aria-labelledby="reviews-h">
+        <h2 id="reviews-h">Recent reviews</h2>
+        {% if reviews %}
+        <ul class="reviews">
+          {% for rv in reviews %}
+          <li class="review">
+            <div class="review-head">
+              <span class="avatar" aria-hidden="true">{{ rv.display_name|initials }}</span>
+              <div>
+                <strong>{{ rv.display_name }}</strong>
+                <span class="muted">@{{ rv.username }}</span>
+              </div>
+              <span class="stars" aria-label="{{ rv.rating }} out of 5 stars">{% for i in range(5) %}<span class="{{ 'on' if i < rv.rating else 'off' }}" aria-hidden="true">&#9733;</span>{% endfor %}</span>
+            </div>
+            {% if rv.review_text %}<p>{{ rv.review_text }}</p>{% endif %}
+            {% if rv.visit_date %}<p class="review-date">Visited {{ rv.visit_date|nice_date }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if r.review_count > reviews|length %}<p class="muted">Showing the {{ reviews|length }} most recent of {{ r.review_count }} reviews.</p>{% endif %}
+        {% else %}
+        <p class="muted">Nobody has reviewed {{ r.name }} yet.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="detail-side">
+      <section class="panel" aria-labelledby="info-h">
+        <h2 id="info-h">Location &amp; contact</h2>
+        <dl class="info-list">
+          <div><dt>Address</dt><dd>{{ r.address }}<br>{{ r.city }}, {{ r.state }} {{ r.zip_code }}</dd></div>
+          <div><dt>Phone</dt><dd>{% if r.phone %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}Not listed{% endif %}</dd></div>
+          <div><dt>Price</dt><dd>{% if r.price_level %}{{ price(r.price_level) }}{% else %}Not listed{% endif %}</dd></div>
+          <div><dt>Saved by</dt><dd>{{ r.saved_count }} BiteLog user{{ 's' if r.saved_count != 1 }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="ratings-h">
+        <h2 id="ratings-h">Rating breakdown</h2>
+        <ul class="bars">
+          {% for stars, total in breakdown.items() %}
+          <li>
+            <span class="bar-label">{{ stars }} &#9733;</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (100 * total / r.review_count)|round(0) if r.review_count else 0 }}%"></span></span>
+            <span class="bar-count">{{ total }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
