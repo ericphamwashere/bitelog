@@ -67,7 +67,7 @@ Don't change the schema unless the whole team agrees.
       )
   ```
 
-- **There is no login.** An "Acting as" user selector read from `users` is enough. Tell the team, since other features may reuse it. For edit and delete, put both `review_id` and the acting `user_id` in the `WHERE` clause, and check that a row was affected. Without login, this is not real security.
+- **There is no login.** An "Acting as" user selector read from `users` is enough. Adam's feature needs the same thing, so agree on one shared selector before either of you builds it. For edit and delete, put both `review_id` and the acting `user_id` in the `WHERE` clause, and check that a row was affected. Without login, this is not real security.
 - **Validate on the server**, not only in HTML: the rating is a whole number from 1 to 5, the user and restaurant exist, and the date is valid.
 - **Handle errors** with friendly messages: `psycopg.errors.UniqueViolation` ("You already reviewed this restaurant"), `CheckViolation`, and `ForeignKeyViolation`. Handle database outages too: unlike `fetch_all`, `db.connection()` doesn't turn them into `DatabaseUnavailable`. Never show raw database errors.
 - Use POST for add, edit, and delete (never a GET link), redirect after success, and ask for confirmation before deleting. Add CSRF protection to your forms. If you use sessions or flash messages, set your own `FLASK_SECRET_KEY` in `.env`.
