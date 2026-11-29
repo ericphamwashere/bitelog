@@ -33,12 +33,11 @@ After either option, http://localhost:5000/health (with `python run.py` running)
 
 ## 3. Create your feature branch
 
-Start from the latest code. Until Eric's PR is merged, `main` holds only the first commit, so branch from `feature/eric-restaurant-search`. After the merge, branch from `main`.
+Start from the latest `main`, which includes Restaurant Search & View.
 
 ```powershell
 git fetch origin
 git switch -c feature/<your-name>-<feature> origin/main
-# before Eric's PR is merged, use origin/feature/eric-restaurant-search instead of origin/main
 ```
 
 Examples: `feature/zoe-reviews`, `feature/andy-admin-restaurants`, `feature/adam-saved-lists`.

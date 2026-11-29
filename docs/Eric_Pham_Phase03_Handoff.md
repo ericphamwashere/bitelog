@@ -14,7 +14,7 @@ Both were tested on throwaway databases first. On **Nov 28, 2026** I applied the
 
 ## Where it is
 
-- Repository: https://github.com/ericphamwashere/bitelog, branch **`feature/eric-restaurant-search`**, with a pull request into `main`. `main` holds only the initial `.gitignore` commit until that PR is merged.
+- Repository: https://github.com/ericphamwashere/bitelog. The feature was developed on **`feature/eric-restaurant-search`** and merged into `main` through pull request #1.
 
 | Commit | Description |
 |---|---|
@@ -70,7 +70,7 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 
 ## How teammates can plug in their features
 
-1. **Branch from mine:** `git checkout feature/eric-restaurant-search`, then `git checkout -b feature/<you>-<feature>`.
+1. **Branch from `main`:** `git fetch origin`, then `git switch -c feature/<you>-<feature> origin/main`.
 2. **Add a blueprint:** create `bitelog/<feature>.py` with `bp = Blueprint("<feature>", __name__)` and register it in `create_app()` next to `restaurants.bp`.
 3. **Use the shared DB:** `current_app.extensions["bitelog_db"]` gives you the pooled `Database`. My helper is read-only (autocommit `fetch_all`/`fetch_one`). For INSERT/UPDATE/DELETE, take a connection from the pool and use a transaction:
    ```python
@@ -94,10 +94,9 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 
 ## Remaining steps (team)
 
-1. Review and merge Eric's pull request into `main` (see CONTRIBUTING.md).
-2. Each teammate builds their feature on a branch, tests it, and opens a PR. Then we merge and test the combined app together.
-3. Everyone applies migration 001 to their local `bitelog` and updates any SQL that uses `cuisne_name`. Make the final dump from a migrated database.
-4. Make a final database dump for the ZIP: `pg_dump -U postgres -d bitelog -f database/bitelog_dump.sql`.
-5. Record the video (10 min max, all four of us narrating), upload it to YouTube, and add the link to the report.
-6. Fill in the manual template, agree on contribution percentages, export to `GroupID.pdf`, and build the ZIP.
-7. Everyone checks their own feature and their own section of the report before submitting (due **Dec 6, 2026**).
+1. Each teammate builds their feature on a branch, tests it, and opens a PR. Then we merge and test the combined app together.
+2. Everyone applies migration 001 to their local `bitelog` and updates any SQL that uses `cuisne_name`. Make the final dump from a migrated database.
+3. Make a final database dump for the ZIP: `pg_dump -U postgres -d bitelog -f database/bitelog_dump.sql`.
+4. Record the video (10 min max, all four of us narrating), upload it to YouTube, and add the link to the report.
+5. Fill in the manual template, agree on contribution percentages, export to `GroupID.pdf`, and build the ZIP.
+6. Everyone checks their own feature and their own section of the report before submitting (due **Dec 6, 2026**).

@@ -6,7 +6,7 @@ It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `b
 
 > **Status:** This repository currently holds the **Restaurant Search & View** feature (Eric Pham) and the shared database setup. The other team features (insert, update, and delete workflows) are still to be added by their owners. See [docs/Eric_Pham_Phase03_Handoff.md](docs/Eric_Pham_Phase03_Handoff.md).
 
-## Features in this branch
+## Current features
 
 | Feature | What it does | SQL |
 |---|---|---|

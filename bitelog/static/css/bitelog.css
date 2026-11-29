@@ -279,6 +279,10 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
   .panel { padding: 18px; }
   .site-nav a { padding: 8px 10px; }
 }
+@media (max-width: 360px) {
+  /* Very narrow phones: one filter per row so select labels are not cut off. */
+  .search-panel { grid-template-columns: 1fr; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .card:hover { transform: none; }
