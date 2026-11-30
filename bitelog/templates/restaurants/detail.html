@@ -43,7 +43,20 @@
       </section>
 
       <section class="panel" aria-labelledby="reviews-h">
-        <h2 id="reviews-h">Recent reviews</h2>
+        <div class="reviews-header">
+          <h2 id="reviews-h">Recent reviews</h2>
+          <div class="reviews-actions">
+            {% if g.user %}
+            <button class="btn btn-primary" type="button" data-review-url="{{ add_review_url }}" aria-haspopup="dialog" aria-controls="review-dialog">Add review</button>
+            {% else %}
+            <a class="btn btn-primary" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">Log in to review</a>
+            {% endif %}
+            <a class="btn btn-ghost" href="{{ reviews_url }}">View all reviews ({{ r.review_count }})</a>
+          </div>
+        </div>
+        {% for category, message in get_flashed_messages(with_categories=true, category_filter=['review_success', 'review_error']) %}
+        <p class="review-notice {{ category }}" role="{{ 'alert' if category == 'review_error' else 'status' }}">{{ message }}</p>
+        {% endfor %}
         {% if reviews %}
         <ul class="reviews">
           {% for rv in reviews %}
@@ -58,6 +71,15 @@
             </div>
             {% if rv.review_text %}<p>{{ rv.review_text }}</p>{% endif %}
             {% if rv.visit_date %}<p class="review-date">Visited {{ rv.visit_date|nice_date }}</p>{% endif %}
+            {% if g.user and rv.user_id == g.user.user_id %}
+            <div class="review-controls">
+              <button type="button" class="btn btn-ghost btn-small" data-review-url="{{ url_for('reviews.edit', restaurant_id=r.restaurant_id, review_id=rv.review_id, **search_args) }}" data-rating="{{ rv.rating }}" data-description="{{ rv.review_text or '' }}" aria-haspopup="dialog" aria-controls="review-dialog">Edit</button>
+              <form method="post" class="delete-review" action="{{ url_for('reviews.delete', restaurant_id=r.restaurant_id, review_id=rv.review_id, **search_args) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-small btn-danger">Delete</button>
+              </form>
+            </div>
+            {% endif %}
           </li>
           {% endfor %}
         </ul>
@@ -94,4 +116,46 @@
     </aside>
   </div>
 </div>
+
+{% if g.user %}
+<dialog id="review-dialog" class="review-dialog" aria-labelledby="review-dialog-title">
+  <div class="review-dialog-header">
+    <div>
+      <h2 id="review-dialog-title">Add a review</h2>
+      <p class="muted">{{ r.name }}</p>
+    </div>
+    <button type="button" class="dialog-close" id="close-review" aria-label="Close review form">&times;</button>
+  </div>
+  <form id="review-form" method="post" action="{{ add_review_url }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="muted">Reviewing as {{ g.user.display_name }}</p>
+    <fieldset class="review-rating">
+      <legend>Your rating</legend>
+      <div class="star-picker">
+        {% for value in range(1, 6) %}
+        <label class="star-choice">
+          <input type="radio" name="rating" value="{{ value }}" required aria-label="{{ value }} star{{ 's' if value != 1 }}">
+          <span aria-hidden="true">&#9733;</span>
+        </label>
+        {% endfor %}
+      </div>
+      <p class="muted" id="rating-hint" aria-live="polite">Choose 1 to 5 stars</p>
+    </fieldset>
+    <div class="field">
+      <label for="review-description">Description <span class="muted">(optional)</span></label>
+      <textarea id="review-description" name="description" rows="4" maxlength="5000" placeholder="How was your experience?"></textarea>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="cancel-review">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="save-review">Submit review</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if g.user %}
+<script src="{{ url_for('static', filename='js/reviews.js') }}" defer></script>
+{% endif %}
 {% endblock %}

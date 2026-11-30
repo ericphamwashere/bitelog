@@ -5,6 +5,7 @@ from __future__ import annotations
 import atexit
 import logging
 import os
+import secrets
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template
@@ -17,8 +18,14 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
     build one from environment variables (.env is loaded if present)."""
     load_dotenv()
     app = Flask(__name__)
+    secret_key = os.environ.get("FLASK_SECRET_KEY")
+    if secret_key in (None, "", "change-me", "dev-only-not-secret"):
+        secret_key = secrets.token_hex(32)
     app.config.update(
-        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "dev-only-not-secret"),
+        SECRET_KEY=secret_key,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("BITELOG_HTTPS") == "1",
         JSON_SORT_KEYS=False,
     )
     if config:
@@ -32,9 +39,11 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
         atexit.register(db.close)
     app.extensions["bitelog_db"] = db
 
-    from . import filters, restaurants
+    from . import auth, filters, restaurants, reviews
     filters.register(app)
     app.register_blueprint(restaurants.bp)
+    app.register_blueprint(reviews.bp)
+    app.register_blueprint(auth.bp)
 
     @app.get("/health")
     def health():

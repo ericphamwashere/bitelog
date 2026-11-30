@@ -169,16 +169,21 @@ def get_rating_breakdown(db: Database, restaurant_id: int) -> dict[int, int]:
     return {r["stars"]: r["total"] for r in rows}
 
 
-def get_recent_reviews(db: Database, restaurant_id: int, limit: int = 5) -> list[dict]:
+def get_recent_reviews(db: Database, restaurant_id: int, limit: int | None = 5) -> list[dict]:
+    """Use limit=None to return all reviews."""
     return db.fetch_all(
         """
-        SELECT rv.rating, rv.review_text, rv.visit_date, rv.created_at,
+        SELECT rv.review_id, rv.user_id, rv.rating, rv.review_text, rv.visit_date, rv.created_at,
                u.display_name, u.username
         FROM reviews rv
         JOIN users u ON u.user_id = rv.user_id
         WHERE rv.restaurant_id = %(id)s
-        ORDER BY rv.created_at DESC
+        ORDER BY rv.created_at DESC, rv.review_id DESC
         LIMIT %(limit)s
         """,
         {"id": restaurant_id, "limit": limit},
     )
+
+
+def get_all_reviews(db: Database, restaurant_id: int) -> list[dict]:
+    return get_recent_reviews(db, restaurant_id, limit=None)
