@@ -2,7 +2,7 @@
 
 Your feature: **add, edit, and delete restaurant reviews** (INSERT, UPDATE, DELETE on `reviews`). General rules are in [CONTRIBUTING.md](../CONTRIBUTING.md), and database setup details are in the [README](../README.md).
 
-> **Update:** this feature, with accounts and login, was merged in pull request #4. The remaining fixes are in [issue #7](https://github.com/ericphamwashere/bitelog/issues/7). For those, pull the latest `main`, run `pip install -r requirements.txt` again, and create a new branch such as `fix/andy-review-followups` instead of the branch in step 3. The sections below were written before the feature was built; use them as reference.
+> **Status:** this feature, with accounts and login, was implemented by Andy Le and merged in pull request #4. The follow-ups in [issue #7](https://github.com/ericphamwashere/bitelog/issues/7) are closed: Eric Pham implemented them in [pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission. Nothing in this guide is still pending. The sections below were written before the feature was built; keep them only as background.
 
 ## 1. Get set up
 
