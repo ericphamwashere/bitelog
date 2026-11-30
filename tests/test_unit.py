@@ -138,3 +138,9 @@ def test_unknown_restaurant_is_404(make_client):
 
 def test_non_numeric_restaurant_id_is_404(make_client):
     assert make_client(FakeDatabase()).get("/restaurants/abc").status_code == 404
+
+
+def test_header_keeps_restaurants_link(make_client):
+    html = make_client(FakeDatabase()).get("/restaurants").get_data(as_text=True)
+    nav = html.split('<nav class="site-nav"')[1].split("</nav>")[0]
+    assert 'href="/restaurants"' in nav and 'aria-current="page"' in nav

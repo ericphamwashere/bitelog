@@ -17,6 +17,9 @@
         <span class="brand-name">Bite<span>Log</span></span>
       </a>
       <nav class="site-nav" aria-label="Main">
+        {# Teammates: add links for your pages here (e.g. Saved, Following). #}
+        <a href="{{ url_for('restaurants.index') }}"
+           {% if request.endpoint and request.endpoint.startswith('restaurants.') %}aria-current="page"{% endif %}>Restaurants</a>
         {% if g.user %}
         <span class="account-name">{{ g.user.display_name }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">

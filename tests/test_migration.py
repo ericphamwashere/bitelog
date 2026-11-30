@@ -36,8 +36,11 @@ def snapshot(conninfo):
         cols = [r[0] for r in conn.execute(
             "SELECT column_name FROM information_schema.columns "
             "WHERE table_name = 'cuisines' ORDER BY ordinal_position")]
+        # PostgreSQL 18 also lists NOT NULL rules (contype 'n') here; skip them so
+        # the same 25 constraints are compared on every supported version.
         cons = sorted(r[0] for r in conn.execute(
-            "SELECT conname FROM pg_constraint WHERE connamespace = 'public'::regnamespace"))
+            "SELECT conname FROM pg_constraint "
+            "WHERE connamespace = 'public'::regnamespace AND contype <> 'n'"))
     return counts, hashes, cols, cons
 
 
