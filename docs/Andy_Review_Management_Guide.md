@@ -2,6 +2,8 @@
 
 Your feature: **add, edit, and delete restaurant reviews** (INSERT, UPDATE, DELETE on `reviews`). General rules are in [CONTRIBUTING.md](../CONTRIBUTING.md), and database setup details are in the [README](../README.md).
 
+> **Update:** this feature, with accounts and login, was merged in pull request #4. The remaining fixes are in [issue #7](https://github.com/ericphamwashere/bitelog/issues/7). For those, pull the latest `main`, run `pip install -r requirements.txt` again, and create a new branch such as `fix/andy-review-followups` instead of the branch in step 3. The sections below were written before the feature was built; use them as reference.
+
 ## 1. Get set up
 
 1. Accept the invitation: https://github.com/ericphamwashere/bitelog/invitations (sign in as yourself). You need to accept it before you can push.
@@ -24,7 +26,7 @@ Your feature: **add, edit, and delete restaurant reviews** (INSERT, UPDATE, DELE
 
    ```powershell
    python scripts/setup_database.py --name bitelog_dev
-   python -m pytest                 # 81 should pass before you change anything
+   python -m pytest                 # all tests should pass before you change anything
    python run.py                    # http://localhost:5000
    ```
 
@@ -67,7 +69,7 @@ Don't change the schema unless the whole team agrees.
       )
   ```
 
-- **There is no login.** An "Acting as" user selector read from `users` is enough. Adam's feature needs the same thing, so agree on one shared selector before either of you builds it. For edit and delete, put both `review_id` and the acting `user_id` in the `WHERE` clause, and check that a row was affected. Without login, this is not real security.
+- **Login exists.** `bitelog/auth.py` provides `g.user`, `login_required`, and `validate_csrf`, and `bitelog/reviews.py` already uses them. There is no "Acting as" selector, and none should be added. The acting user comes from `g.user["user_id"]`, and edit and delete match `review_id`, `restaurant_id`, and `user_id` in the `WHERE` clause.
 - **Validate on the server**, not only in HTML: the rating is a whole number from 1 to 5, the user and restaurant exist, and the date is valid.
 - **Handle errors** with friendly messages: `psycopg.errors.UniqueViolation` ("You already reviewed this restaurant"), `CheckViolation`, and `ForeignKeyViolation`. Handle database outages too: unlike `fetch_all`, `db.connection()` doesn't turn them into `DatabaseUnavailable`. Never show raw database errors.
 - Use POST for add, edit, and delete (never a GET link), redirect after success, and ask for confirmation before deleting. Add CSRF protection to your forms. If you use sessions or flash messages, set your own `FLASK_SECRET_KEY` in `.env`.
