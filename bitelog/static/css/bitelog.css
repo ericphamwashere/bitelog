@@ -70,15 +70,14 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -.01em; }
 .brand-name span { color: var(--brand); }
 .site-nav { display: flex; align-items: center; gap: 6px; }
-.site-nav a {
+.site-nav a, .nav-button {
   text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 15px;
   padding: 8px 14px; border-radius: 999px;
 }
-.site-nav a:hover { background: var(--surface-2); color: var(--ink); }
-.site-nav a[aria-current="page"] { background: var(--brand-soft); color: var(--brand-dark); }
+.site-nav a:hover, .nav-button:hover { background: var(--surface-2); }
+.site-nav a:hover { color: var(--ink); }
 .account-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink-3); }
-.nav-button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-.nav-button:hover { background: var(--surface-2); }
+.nav-button { border: 0; background: transparent; font-family: inherit; line-height: inherit; cursor: pointer; }
 
 /* Account pages */
 .auth-page { padding-top: 48px; }
@@ -265,7 +264,7 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
 .stars .on { color: var(--star); }
 .stars .off { color: #ddd3c5; }
 
-/* Add review dialog */
+/* Review dialog */
 .review-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--ink); background: var(--surface); box-shadow: var(--shadow-hover); }
 .review-dialog::backdrop { background: rgba(31, 27, 22, .5); }
 .review-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }

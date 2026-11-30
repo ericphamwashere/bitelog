@@ -1,13 +1,15 @@
 const dialog = document.getElementById("review-dialog");
+const form = document.getElementById("review-form");
+const stars = document.querySelectorAll(".star-picker input");
 
 document.querySelectorAll("[data-review-url]").forEach(button => {
   button.addEventListener("click", () => {
     const rating = Number(button.dataset.rating || 0);
-    document.getElementById("review-form").action = button.dataset.reviewUrl;
+    form.action = button.dataset.reviewUrl;
     document.getElementById("review-dialog-title").textContent = rating ? "Edit your review" : "Add a review";
     document.getElementById("save-review").textContent = rating ? "Save changes" : "Submit review";
     document.getElementById("review-description").value = button.dataset.description || "";
-    document.querySelectorAll('.star-picker input').forEach(input => { input.checked = Number(input.value) === rating; });
+    stars.forEach(input => { input.checked = Number(input.value) === rating; });
     updateStars(rating);
     dialog.showModal();
   });
@@ -17,8 +19,8 @@ document.querySelectorAll("#close-review, #cancel-review").forEach(button => {
 });
 
 function updateStars(rating) {
-  document.querySelectorAll(".star-choice").forEach(choice => {
-    choice.classList.toggle("selected", Number(choice.querySelector("input").value) <= rating);
+  stars.forEach(input => {
+    input.parentElement.classList.toggle("selected", Number(input.value) <= rating);
   });
   document.getElementById("rating-hint").textContent = rating ? rating + " out of 5 stars" : "Choose 1 to 5 stars";
 }

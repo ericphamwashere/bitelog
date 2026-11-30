@@ -1,5 +1,3 @@
-"""Restaurant review listing and owner-only review management."""
-
 import psycopg
 from psycopg_pool import PoolTimeout
 from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
@@ -23,12 +21,13 @@ def index(restaurant_id: int):
     restaurant = queries.get_restaurant(db, restaurant_id)
     if restaurant is None:
         abort(404)
+    search_args = _search_args()
     return render_template(
         "reviews/index.html",
         r=restaurant,
         reviews=queries.get_all_reviews(db, restaurant_id),
-        back_url=url_for("restaurants.detail", restaurant_id=restaurant_id, **_search_args()),
-        search_args=_search_args(),
+        back_url=url_for("restaurants.detail", restaurant_id=restaurant_id, **search_args),
+        search_args=search_args,
     )
 
 
@@ -38,8 +37,7 @@ def create(restaurant_id: int):
     validate_csrf()
 
     rating = request.form.get("rating", type=int)
-    user_id = g.user["user_id"]
-    description = request.form.get("description", "").strip()
+    description = request.form.get("description", "").strip() or None
     destination = _destination(restaurant_id)
     if rating not in range(1, 6):
         flash("Choose a rating from 1 to 5 stars.", "review_error")
@@ -51,7 +49,7 @@ def create(restaurant_id: int):
             conn.execute(
                 "INSERT INTO reviews (user_id, restaurant_id, rating, review_text) "
                 "VALUES (%s, %s, %s, %s)",
-                (user_id, restaurant_id, rating, description or None),
+                (g.user["user_id"], restaurant_id, rating, description),
             )
     except psycopg.errors.UniqueViolation:
         flash("You have already reviewed this restaurant.", "review_error")
@@ -72,14 +70,14 @@ def edit(restaurant_id: int, review_id: int):
     if rating not in range(1, 6):
         flash("Choose a rating from 1 to 5 stars.", "review_error")
         return redirect(_destination(restaurant_id), code=303)
-    description = request.form.get("description", "").strip()
+    description = request.form.get("description", "").strip() or None
     db = current_app.extensions["bitelog_db"]
     try:
         with db.connection() as conn, conn.transaction():
             result = conn.execute(
                 "UPDATE reviews SET rating = %s, review_text = %s "
                 "WHERE review_id = %s AND restaurant_id = %s AND user_id = %s",
-                (rating, description or None, review_id, restaurant_id, g.user["user_id"]),
+                (rating, description, review_id, restaurant_id, g.user["user_id"]),
             )
             if result.rowcount != 1:
                 abort(404)

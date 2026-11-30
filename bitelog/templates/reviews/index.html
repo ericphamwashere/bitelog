@@ -34,7 +34,7 @@
         {% if rv.visit_date %}<p class="review-date">Visited {{ rv.visit_date|nice_date }}</p>{% endif %}
         {% if g.user and rv.user_id == g.user.user_id %}
         <div class="review-controls">
-          <button type="button" class="btn btn-ghost btn-small edit-review" data-review-url="{{ url_for('reviews.edit', restaurant_id=r.restaurant_id, review_id=rv.review_id, **search_args) }}" data-rating="{{ rv.rating }}" data-description="{{ rv.review_text or '' }}" aria-haspopup="dialog" aria-controls="review-dialog">Edit</button>
+          <button type="button" class="btn btn-ghost btn-small" data-review-url="{{ url_for('reviews.edit', restaurant_id=r.restaurant_id, review_id=rv.review_id, **search_args) }}" data-rating="{{ rv.rating }}" data-description="{{ rv.review_text or '' }}" aria-haspopup="dialog" aria-controls="review-dialog">Edit</button>
           <form method="post" class="delete-review" action="{{ url_for('reviews.delete', restaurant_id=r.restaurant_id, review_id=rv.review_id, **search_args) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="view" value="all">
