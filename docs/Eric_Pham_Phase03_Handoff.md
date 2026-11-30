@@ -44,7 +44,7 @@ The full, current list is always available with `git log --oneline` or on GitHub
 | `database/phase02/` | Unchanged copies of the Phase 02 schema and seed scripts (reference) |
 | `database/phase03/` | Same scripts with `cuisine_name` (used for new databases) |
 | `database/migrations/001_*` | `cuisine_name` migration and rollback |
-| `tests/` | 81 pytest tests |
+| `tests/` | 81 pytest tests at handoff (the suite has grown since; see the README) |
 | `docs/screenshots/` | 11 screenshots of the running app |
 
 ## How to run and test
@@ -57,7 +57,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env      (then edit it)
 python run.py               -> http://localhost:5000
-python -m pytest -v         -> 81 passed (results in docs/test_results.txt)
+python -m pytest -v         -> 81 passed at handoff (docs/test_results.txt now holds the latest full run)
 ```
 
 The tests create `bitelog_test` and `bitelog_test_migration` on your local server. They never write to `bitelog`, and they fail if `bitelog`'s row counts change.

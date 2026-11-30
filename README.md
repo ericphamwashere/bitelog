@@ -4,7 +4,7 @@ BiteLog is a restaurant discovery and review web app. CSE 412 (Database Manageme
 
 It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `bitelog` database from Phase 02, with the `cuisines.cuisine_name` correction from Phase 03 (migration 001).
 
-> **Status:** Restaurant Search & View, account registration/login/logout, and review creation, editing, and deletion are implemented. The other team management features are still pending. See [docs/Eric_Pham_Phase03_Handoff.md](docs/Eric_Pham_Phase03_Handoff.md) for the original handoff.
+> **Status:** Restaurant Search & View (Eric Pham) and Review Management with accounts (Andy Le) are implemented and merged. Follow-up review tests, validation, and error handling were added by Eric Pham in [pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission. Restaurant & Dish Management (Zoe Miller) and Saved Restaurants & User Follows (Adam Cabezas) are assigned and not yet verified. See [docs/Team_Role_Allocation.md](docs/Team_Role_Allocation.md).
 
 ## Current features
 
@@ -27,7 +27,7 @@ Restaurant search and listing queries are read-only. Registration and review man
 
 Visitors can browse restaurants and all reviews without an account. Choose **Sign up** to create an account, then log in. The review popup automatically uses the signed-in account; each account can review a restaurant once. Your own reviews show **Edit** and **Delete** controls on the restaurant and all-reviews pages. Editing opens a prefilled popup; deleting asks for confirmation. Ownership is checked by the server for both actions. **Log out** ends the session.
 
-Passwords are stored as bcrypt hashes, matching the existing seeded accounts. The seed users' passwords are not documented; create your own account to try authentication. Registration uses the existing `users` table and requires no migration.
+Passwords are stored as bcrypt hashes, matching the existing seeded accounts. The seed users' passwords are not documented; sign up for your own account, or add the [demo account](#demo-account). Review descriptions are limited to 5,000 characters, checked by the server. Registration uses the existing `users` table and requires no migration.
 
 Set a private, random `FLASK_SECRET_KEY` in `.env` so sessions remain valid across server restarts. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. If it is missing or still a placeholder, the app generates a temporary key at startup. For hosting over HTTPS, also set `BITELOG_HTTPS=1` to enable secure session cookies.
 
@@ -67,6 +67,27 @@ This creates a **new** database and loads [database/phase03/](database/phase03/)
 
 You can do the same thing in pgAdmin: create the database, then run the three `database/phase03` files in order in the Query Tool.
 
+### Demo account
+
+For grading and demonstrations, you can add one synthetic account to a separate **local demo database**:
+
+| Username | Password |
+|---|---|
+| `demo_reviewer` | `BiteLog-Demo-Only-2026` |
+
+This password is public on purpose and protects nothing real. The account is an ordinary user, and the script creates it only in a database on your own computer whose name ends in `_demo`. It doesn't change the sample users. Don't use this password anywhere else, and don't host a database that contains the account.
+
+From the `bitelog` folder, with the virtual environment active and `.env` set up:
+
+```powershell
+python scripts/setup_database.py --name bitelog_demo      # once: new database with the sample data
+python scripts/create_demo_account.py --name bitelog_demo
+$env:BITELOG_DB_NAME = "bitelog_demo"     # macOS/Linux: export BITELOG_DB_NAME=bitelog_demo
+python run.py
+```
+
+Log in at http://localhost:5000/auth/login. The demo account starts with no reviews, so you can add, edit, and delete one on any restaurant. Running the second command again restores the documented password; it keeps any reviews the account has written. If your `.env` sets `DATABASE_URL`, remove that line first, because it overrides `BITELOG_DB_NAME`. In a new terminal, set `BITELOG_DB_NAME` again.
+
 ### Run
 
 ```powershell
@@ -87,6 +108,10 @@ python -m pytest -v
 | `tests/test_integration_search.py` | Listing, full and partial name search, city and cuisine filters, combined filters, invalid input, SQL injection, detail page, unreachable database | Yes |
 | `tests/test_constraints.py` | Invalid INSERTs rejected by CHECK, UNIQUE/PK, FOREIGN KEY, and NOT NULL constraints | Yes |
 | `tests/test_migration.py` | Migration 001 on a Phase 02 copy: data preserved, re-runnable, matches the Phase 03 scripts, rollback works | Yes |
+| `tests/test_reviews.py` | Review listing and navigation | One test |
+| `tests/test_review_management.py` | Sign-up, login, logout, adding, editing and deleting reviews, ownership, CSRF, input validation, database outages | Most tests |
+| `tests/test_review_layout.py` | Long review text never causes sideways scrolling at 320, 390, 820, and 1440 px (real browser; skipped without Microsoft Edge or Playwright's Chromium) | No |
+| `tests/test_demo_account.py` | Where the demo account may be created, and that it can log in and manage a review | Some tests |
 
 The integration tests build their **own** databases (`bitelog_test` from the Phase 03 scripts, `bitelog_test_migration` from the original Phase 02 scripts). They never write to `bitelog`. A session guard compares row counts in `bitelog` before and after the run and fails the run if anything changed. If PostgreSQL isn't reachable, those tests are skipped. The latest run is saved in [docs/test_results.txt](docs/test_results.txt).
 
@@ -112,6 +137,9 @@ Each person uses their own local PostgreSQL database and `.env`.
 
 ```
 bitelog/            Flask app
+  auth.py           sign-up, login, logout, CSRF
+  reviews.py        review pages and add/edit/delete
+  demo.py           synthetic demo account rules
   __init__.py       create_app(), error handlers, /health
   db.py             connection pool + env config
   queries.py        all Restaurant Search & View SQL
@@ -121,7 +149,7 @@ bitelog/            Flask app
 database/phase02/   Phase 02 schema + seed scripts (unchanged copies, for reference)
 database/phase03/   Same scripts with cuisine_name (used for new databases)
 database/migrations Phase 03 migration + rollback
-scripts/            setup_database.py, take_screenshots.py
+scripts/            setup_database.py, create_demo_account.py, take_screenshots.py
 tests/              pytest suite
 docs/               handoff, team table, screenshots, test results
 ```

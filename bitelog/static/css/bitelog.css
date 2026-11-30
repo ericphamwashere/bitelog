@@ -253,6 +253,8 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
 .review-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .review-head > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; overflow-wrap: anywhere; }
 .review p { color: var(--ink-2); }
+/* Break a very long word or link instead of widening the page. */
+.review p, .review-dialog p { overflow-wrap: anywhere; }
 .review-date { font-size: 13px; color: var(--ink-3) !important; margin-top: 6px; }
 .review-controls { display: flex; gap: 8px; margin-top: 12px; }
 .btn-small { height: 34px; padding: 0 12px; font-size: 14px; }
