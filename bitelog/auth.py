@@ -36,6 +36,10 @@ def safe_next(target):
 @bp.before_app_request
 def load_user():
     g.user = None
+    # These never need the account, and must keep working when the database is
+    # down: the error page needs its stylesheet, and /health must answer JSON.
+    if request.endpoint in ("static", "health"):
+        return
     if session.get("user_id") is not None:
         g.user = current_app.extensions["bitelog_db"].fetch_one(
             "SELECT user_id, display_name FROM users WHERE user_id = %s",
@@ -67,9 +71,11 @@ def login():
         validate_csrf()
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "").encode()
-        user = current_app.extensions["bitelog_db"].fetch_one(
-            "SELECT user_id, password_hash FROM users WHERE username = %s", (username,),
-        )
+        user = None
+        if "\x00" not in username:  # PostgreSQL text cannot hold it
+            user = current_app.extensions["bitelog_db"].fetch_one(
+                "SELECT user_id, password_hash FROM users WHERE username = %s", (username,),
+            )
         matches = False
         if user and len(password) <= 72:
             try:
@@ -97,9 +103,9 @@ def register():
         password = request.form.get("password", "")
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,30}", username):
             error = "Use 1–30 letters, numbers, dots, underscores, or hyphens for your username."
-        elif len(email) > 100 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        elif len(email) > 100 or not re.fullmatch(r"[^\s@\x00]+@[^\s@\x00]+\.[^\s@\x00]+", email):
             error = "Enter a valid email address."
-        elif not 1 <= len(display_name) <= 50:
+        elif not 1 <= len(display_name) <= 50 or "\x00" in display_name:
             error = "Enter a display name of 1–50 characters."
         elif len(password) < 8:
             error = "Use a password with at least 8 characters."

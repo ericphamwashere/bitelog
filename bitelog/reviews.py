@@ -9,6 +9,21 @@ from .restaurants import _search_args
 
 bp = Blueprint("reviews", __name__)
 
+# Matches the textarea's maxlength in the review forms.
+MAX_REVIEW_LENGTH = 5000
+
+
+def _read_description():
+    """Return (description or None, error message or None)."""
+    text = request.form.get("description", "")
+    if "\x00" in text:  # PostgreSQL text cannot hold it
+        return None, "Your description contains a character that can't be saved."
+    text = text.strip()
+    # Browsers count a line break as one character but submit it as CR LF.
+    if len(text.replace("\r\n", "\n")) > MAX_REVIEW_LENGTH:
+        return None, f"Descriptions can be at most {MAX_REVIEW_LENGTH:,} characters."
+    return text or None, None
+
 
 def _destination(restaurant_id):
     endpoint = "reviews.index" if request.form.get("view") == "all" else "restaurants.detail"
@@ -37,10 +52,13 @@ def create(restaurant_id: int):
     validate_csrf()
 
     rating = request.form.get("rating", type=int)
-    description = request.form.get("description", "").strip() or None
+    description, description_error = _read_description()
     destination = _destination(restaurant_id)
     if rating not in range(1, 6):
         flash("Choose a rating from 1 to 5 stars.", "review_error")
+        return redirect(destination, code=303)
+    if description_error:
+        flash(description_error, "review_error")
         return redirect(destination, code=303)
 
     db = current_app.extensions["bitelog_db"]
@@ -70,7 +88,10 @@ def edit(restaurant_id: int, review_id: int):
     if rating not in range(1, 6):
         flash("Choose a rating from 1 to 5 stars.", "review_error")
         return redirect(_destination(restaurant_id), code=303)
-    description = request.form.get("description", "").strip() or None
+    description, description_error = _read_description()
+    if description_error:
+        flash(description_error, "review_error")
+        return redirect(_destination(restaurant_id), code=303)
     db = current_app.extensions["bitelog_db"]
     try:
         with db.connection() as conn, conn.transaction():

@@ -8,9 +8,11 @@ import os
 import secrets
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template, request
 
 from .db import Database, DatabaseUnavailable, conninfo_from_env
+
+MAX_DB_ID = 2_147_483_647  # largest value of a PostgreSQL INTEGER (SERIAL) key
 
 
 def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
@@ -44,6 +46,14 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
     app.register_blueprint(restaurants.bp)
     app.register_blueprint(reviews.bp)
     app.register_blueprint(auth.bp)
+
+    @app.before_request
+    def reject_oversized_ids():
+        # An ID too large for a PostgreSQL INTEGER can't match any row. Answer
+        # 404 here, before it reaches a query and looks like a database failure.
+        if any(isinstance(value, int) and value > MAX_DB_ID
+               for value in (request.view_args or {}).values()):
+            abort(404)
 
     @app.get("/health")
     def health():
