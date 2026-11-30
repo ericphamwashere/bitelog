@@ -43,7 +43,10 @@
       </section>
 
       <section class="panel" aria-labelledby="reviews-h">
-        <h2 id="reviews-h">Recent reviews</h2>
+        <div class="reviews-header">
+          <h2 id="reviews-h">Recent reviews</h2>
+          <a class="btn btn-ghost" href="{{ reviews_url }}">View all reviews ({{ r.review_count }})</a>
+        </div>
         {% if reviews %}
         <ul class="reviews">
           {% for rv in reviews %}

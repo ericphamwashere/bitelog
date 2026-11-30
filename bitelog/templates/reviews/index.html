@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "restaurants/_rating.html" import rating %}
+{% block title %}All reviews · {{ r.name }} · BiteLog{% endblock %}
+
+{% block content %}
+<div class="container detail">
+  <a class="back-link" href="{{ back_url }}"><span aria-hidden="true">&larr;</span> Back to restaurant</a>
+
+  <header class="detail-header">
+    <div>
+      <h1>All reviews for {{ r.name }}</h1>
+      <div class="detail-sub">{{ rating(r.avg_rating, r.review_count, 'rating-lg') }}</div>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="reviews-h">
+    <h2 id="reviews-h">{{ r.review_count }} review{{ 's' if r.review_count != 1 }}</h2>
+    {% if reviews %}
+    <ul class="reviews">
+      {% for rv in reviews %}
+      <li class="review">
+        <div class="review-head">
+          <span class="avatar" aria-hidden="true">{{ rv.display_name|initials }}</span>
+          <div>
+            <strong>{{ rv.display_name }}</strong>
+            <span class="muted">@{{ rv.username }}</span>
+          </div>
+          <span class="stars" aria-label="{{ rv.rating }} out of 5 stars">{% for i in range(5) %}<span class="{{ 'on' if i < rv.rating else 'off' }}" aria-hidden="true">&#9733;</span>{% endfor %}</span>
+        </div>
+        {% if rv.review_text %}<p>{{ rv.review_text }}</p>{% endif %}
+        {% if rv.visit_date %}<p class="review-date">Visited {{ rv.visit_date|nice_date }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nobody has reviewed {{ r.name }} yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

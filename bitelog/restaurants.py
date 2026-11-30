@@ -55,4 +55,5 @@ def detail(restaurant_id: int):
         breakdown=queries.get_rating_breakdown(db, restaurant_id),
         reviews=queries.get_recent_reviews(db, restaurant_id),
         back_url=url_for("restaurants.index", **back_args),
+        reviews_url=url_for("reviews.index", restaurant_id=restaurant_id, **back_args),
     )

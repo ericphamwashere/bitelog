@@ -32,9 +32,10 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
         atexit.register(db.close)
     app.extensions["bitelog_db"] = db
 
-    from . import filters, restaurants
+    from . import filters, restaurants, reviews
     filters.register(app)
     app.register_blueprint(restaurants.bp)
+    app.register_blueprint(reviews.bp)
 
     @app.get("/health")
     def health():
