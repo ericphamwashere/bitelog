@@ -2,6 +2,8 @@
 
 Your feature: **save and unsave restaurants, and follow and unfollow users** (INSERT, DELETE on `saved_restaurant`, `follow`). General rules are in [CONTRIBUTING.md](../CONTRIBUTING.md), and database setup details are in the [README](../README.md).
 
+> **Update:** pull request #4 added accounts and login to `main`. If you cloned before that, pull `main` and run `pip install -r requirements.txt` again (it adds `bcrypt`).
+
 ## 1. Get set up
 
 1. Send Eric your GitHub username so you can be invited. Then accept the invitation: https://github.com/ericphamwashere/bitelog/invitations (sign in as yourself). You need to accept it before you can push.
@@ -24,7 +26,7 @@ Your feature: **save and unsave restaurants, and follow and unfollow users** (IN
 
    ```powershell
    python scripts/setup_database.py --name bitelog_dev
-   python -m pytest                 # 81 should pass before you change anything
+   python -m pytest                 # all tests should pass before you change anything
    python run.py                    # http://localhost:5000
    ```
 
@@ -67,12 +69,12 @@ Don't change the schema unless the whole team agrees.
   ```
 
 - To unsave, DELETE using all three key columns. To unfollow, DELETE using both `follower_id` and `following_id`. Check that a row was affected.
-- **There is no login.** An "Acting as" user selector read from `users` is enough. Andy's feature needs the same thing, so agree on one shared selector before either of you builds it. Without login, this isn't real security.
-- **Validate on the server**: the users and restaurant exist, `list_type` is one of the values your form offers, and a user isn't following themselves.
+- **Use the existing login.** Don't build an "Acting as" selector. Protect your POST routes with `login_required` and `validate_csrf` from `bitelog/auth.py` (see `bitelog/reviews.py`). Take the saving or following user from `g.user["user_id"]`, never from the form. In tests, log a test client in with `client.session_transaction()` by setting `user_id` and `csrf_token`.
+- **Validate on the server**: the target user and restaurant exist, `list_type` is one of the values your form offers, and a user isn't following themselves.
 - **"Saved by" count:** `get_restaurant()` counts saved rows, not distinct users. That matches the sample data, but a user who saves a restaurant to two lists would be counted twice. If your feature allows that, change the query to `COUNT(DISTINCT user_id)`, add a test, tell Eric, and mention it in your pull request.
 - **Handle errors** with friendly messages: `psycopg.errors.UniqueViolation` ("Already saved" or "Already following"), `CheckViolation`, and `ForeignKeyViolation`.
 - **Handle database outages** too: unlike `fetch_all`, `db.connection()` doesn't turn them into `DatabaseUnavailable`. Never show raw database errors.
-- Use POST for every change (never a GET link) and redirect after success. Make it clear what unsave and unfollow will remove. Add CSRF protection to your forms, and agree on one approach with your teammates. If you use sessions or flash messages, set your own `FLASK_SECRET_KEY` in `.env`.
+- Use POST for every change (never a GET link) and redirect after success. Make it clear what unsave and unfollow will remove. Use the existing CSRF protection: put `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">` in each form and call `validate_csrf()` in each POST route. Set your own random `FLASK_SECRET_KEY` in `.env` so logins survive restarts.
 - Match the existing design: extend `base.html` and reuse the `.panel`, `.btn`, and `.field` classes. Keep edits to existing files small, and list them in your pull request.
 
 ## 5. Test it
