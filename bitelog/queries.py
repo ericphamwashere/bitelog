@@ -36,7 +36,7 @@ class SearchFilters:
         """Normalise query-string input. Anything unexpected falls back to a
         safe default instead of raising."""
         def clean(name: str) -> str:
-            value = args.get(name, "") or ""
+            value = (args.get(name, "") or "").replace("\x00", "")  # not storable in PostgreSQL
             return " ".join(value.split())[:MAX_QUERY_LENGTH]
 
         sort = clean("sort")
