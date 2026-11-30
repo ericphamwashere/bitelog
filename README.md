@@ -4,7 +4,7 @@ BiteLog is a restaurant discovery and review web app. CSE 412 (Database Manageme
 
 It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `bitelog` database from Phase 02, with the `cuisines.cuisine_name` correction from Phase 03 (migration 001).
 
-> **Status:** Restaurant Search & View, account registration/login/logout, and review creation are implemented. Review editing/deletion and the other team management features are still pending. See [docs/Eric_Pham_Phase03_Handoff.md](docs/Eric_Pham_Phase03_Handoff.md) for the original handoff.
+> **Status:** Restaurant Search & View, account registration/login/logout, and review creation, editing, and deletion are implemented. The other team management features are still pending. See [docs/Eric_Pham_Phase03_Handoff.md](docs/Eric_Pham_Phase03_Handoff.md) for the original handoff.
 
 ## Current features
 
@@ -21,11 +21,11 @@ It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `b
 | Empty and error states | A helpful no-results message, and a friendly page when the database is down | |
 | `/health` | JSON check that the app can reach PostgreSQL and the schema is up to date | `SELECT 1` |
 
-Restaurant search and listing queries are read-only. Registration and review creation use parameterized INSERTs inside transactions.
+Restaurant search and listing queries are read-only. Registration and review management use parameterized INSERT, UPDATE, and DELETE statements inside transactions.
 
 ### Accounts and reviews
 
-Visitors can browse restaurants and all reviews without an account. Choose **Sign up** to create an account, then log in. The review popup automatically uses the signed-in account; each account can review a restaurant once. **Log out** ends the session.
+Visitors can browse restaurants and all reviews without an account. Choose **Sign up** to create an account, then log in. The review popup automatically uses the signed-in account; each account can review a restaurant once. Your own reviews show **Edit** and **Delete** controls on the restaurant and all-reviews pages. Editing opens a prefilled popup; deleting asks for confirmation. Ownership is checked by the server for both actions. **Log out** ends the session.
 
 Passwords are stored as bcrypt hashes, matching the existing seeded accounts. The seed users' passwords are not documented; create your own account to try authentication. Registration uses the existing `users` table and requires no migration.
 

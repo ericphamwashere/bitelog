@@ -172,7 +172,7 @@ def get_rating_breakdown(db: Database, restaurant_id: int) -> dict[int, int]:
 def get_recent_reviews(db: Database, restaurant_id: int, limit: int = 5) -> list[dict]:
     return db.fetch_all(
         """
-        SELECT rv.rating, rv.review_text, rv.visit_date, rv.created_at,
+        SELECT rv.review_id, rv.user_id, rv.rating, rv.review_text, rv.visit_date, rv.created_at,
                u.display_name, u.username
         FROM reviews rv
         JOIN users u ON u.user_id = rv.user_id
@@ -188,7 +188,7 @@ def get_all_reviews(db: Database, restaurant_id: int) -> list[dict]:
     """Return every review for one restaurant, newest first."""
     return db.fetch_all(
         """
-        SELECT rv.rating, rv.review_text, rv.visit_date, rv.created_at,
+        SELECT rv.review_id, rv.user_id, rv.rating, rv.review_text, rv.visit_date, rv.created_at,
                u.display_name, u.username
         FROM reviews rv
         JOIN users u ON u.user_id = rv.user_id
