@@ -7,15 +7,15 @@ All four roles are confirmed.
 | Eric Pham | `ericphamwashere` | Restaurant Search & View, PostgreSQL Integration, Database Testing, Cuisine Column Migration | ✅ Completed (pull request #1) | Pending group agreement |
 | Andy Le | `4ndyle` | Review Management: add, edit, and delete reviews (INSERT, UPDATE, DELETE on `reviews`) | ✅ Implemented and merged (pull request #4), with accounts and login. [Guide](Andy_Review_Management_Guide.md) | Pending group agreement |
 | Zoe Miller | `Rainy-Skies` | Restaurant & Dish Management: add, edit, and delete restaurants and dishes; manage cuisine assignments (INSERT, UPDATE, DELETE on `restaurants`, `dishes`, `restaurant_cuisine`) | ⏳ Assigned, implementation not yet verified. [Guide](Zoe_Restaurant_Dish_Management_Guide.md) | Pending group agreement |
-| Adam Cabezas | Not yet provided | Saved Restaurants & User Follows: save and unsave restaurants, follow and unfollow users (INSERT, DELETE on `saved_restaurant`, `follow`) | ⏳ Assigned, implementation not yet verified. [Guide](Adam_Saved_Follows_Guide.md) | Pending group agreement |
+| Adam Cabezas | `adxmcode` | Saved Restaurants & User Follows: save and unsave restaurants, follow and unfollow users (INSERT, DELETE on `saved_restaurant`, `follow`) | ⏳ Assigned, implementation not yet verified. [Guide](Adam_Saved_Follows_Guide.md) | Pending group agreement |
 
 ## Feature branches
 
-Each person creates their own branch from the latest `main`.
+Each person creates their own branch from the latest `main`. For features still being built, use the recommended name.
 
 | Team member | Recommended branch |
 |---|---|
-| Andy Le | `feature/andy-review-management` |
+| Andy Le | `feature/andy-reviews` (already merged) |
 | Zoe Miller | `feature/zoe-restaurant-dish-management` |
 | Adam Cabezas | `feature/adam-saved-follows` |
 

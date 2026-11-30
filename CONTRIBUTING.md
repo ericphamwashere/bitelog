@@ -33,20 +33,21 @@ After either option, http://localhost:5000/health (with `python run.py` running)
 
 ## 3. Create your feature branch
 
-Start from the latest `main`, which includes Restaurant Search & View.
+Start from the latest `main`, which includes Restaurant Search & View, accounts and login, and Review Management.
 
 ```powershell
 git fetch origin
 git switch -c feature/<your-name>-<feature> origin/main
 ```
 
-Branches for the assigned features: `feature/andy-review-management`, `feature/zoe-restaurant-dish-management`, `feature/adam-saved-follows`.
+Branches for the features still being built: `feature/zoe-restaurant-dish-management` and `feature/adam-saved-follows`. Review Management was merged from `feature/andy-reviews`.
 
 ## 4. Add your feature without overwriting others
 
 - Put your routes in a **new file**, `bitelog/<feature>.py`, as a Flask Blueprint, and register it in `create_app()` in `bitelog/__init__.py` (one line).
 - Put your templates in `bitelog/templates/<feature>/`, extend `base.html`, and add your nav link where `base.html` marks the spot.
 - For writes, use `current_app.extensions["bitelog_db"].connection()` inside a transaction, with bound parameters only (`%s`, never f-strings). See the handoff in `docs/Eric_Pham_Phase03_Handoff.md`.
+- Use the existing login: protect POST routes with `login_required` and `validate_csrf` from `bitelog/auth.py`, and take the signed-in user from `g.user`. Don't build a second login or user selector.
 - Add tests in `tests/test_<feature>.py`. Use the `conn` or `client` fixtures, which run on an isolated test database and never touch your real `bitelog`.
 - Keep edits to shared files (`base.html`, `__init__.py`, the CSS) small, and mention them in your PR.
 - Don't edit `database/phase02/` (graded Phase 02 artifacts) or another person's feature files without asking them.
