@@ -46,7 +46,11 @@
         <div class="reviews-header">
           <h2 id="reviews-h">Recent reviews</h2>
           <div class="reviews-actions">
+            {% if g.user %}
             <button class="btn btn-primary" type="button" id="add-review" aria-haspopup="dialog" aria-controls="review-dialog">Add review</button>
+            {% else %}
+            <a class="btn btn-primary" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">Log in to review</a>
+            {% endif %}
             <a class="btn btn-ghost" href="{{ reviews_url }}">View all reviews ({{ r.review_count }})</a>
           </div>
         </div>
@@ -104,6 +108,7 @@
   </div>
 </div>
 
+{% if g.user %}
 <dialog id="review-dialog" class="review-dialog" aria-labelledby="review-dialog-title">
   <div class="review-dialog-header">
     <div>
@@ -113,16 +118,8 @@
     <button type="button" class="dialog-close" id="close-review" aria-label="Close review form">&times;</button>
   </div>
   <form id="review-form" method="post" action="{{ add_review_url }}">
-    <input type="hidden" name="csrf_token" value="{{ review_csrf_token }}">
-    <div class="field">
-      <label for="review-user">Review as</label>
-      <select id="review-user" name="user_id" required>
-        <option value="">Choose a user</option>
-        {% for user in review_users %}
-        <option value="{{ user.user_id }}" {% if user.user_id == selected_review_user %}selected{% endif %}>{{ user.display_name }} (@{{ user.username }})</option>
-        {% endfor %}
-      </select>
-    </div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="muted">Reviewing as {{ g.user.display_name }}</p>
     <fieldset class="review-rating">
       <legend>Your rating</legend>
       <div class="star-picker">
@@ -145,8 +142,11 @@
     </div>
   </form>
 </dialog>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
+{% if g.user %}
 <script src="{{ url_for('static', filename='js/reviews.js') }}" defer></script>
+{% endif %}
 {% endblock %}

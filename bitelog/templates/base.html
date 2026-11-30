@@ -20,6 +20,16 @@
         {# Teammates: add links for their pages here (e.g. Reviews, Saved, Log in). #}
         <a href="{{ url_for('restaurants.index') }}"
            {% if request.endpoint and request.endpoint.startswith('restaurants.') %}aria-current="page"{% endif %}>Restaurants</a>
+        {% if g.user %}
+        <span class="account-name">{{ g.user.display_name }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="nav-button">Log out</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Sign up</a>
+        {% endif %}
       </nav>
     </div>
   </header>

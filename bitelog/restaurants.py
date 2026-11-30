@@ -42,8 +42,6 @@ def _search_args() -> dict:
 
 @bp.get("/restaurants/<int:restaurant_id>")
 def detail(restaurant_id: int):
-    from .reviews import review_form_context
-
     db = _db()
     restaurant = queries.get_restaurant(db, restaurant_id)
     if restaurant is None:
@@ -59,5 +57,4 @@ def detail(restaurant_id: int):
         back_url=url_for("restaurants.index", **back_args),
         reviews_url=url_for("reviews.index", restaurant_id=restaurant_id, **back_args),
         add_review_url=url_for("reviews.create", restaurant_id=restaurant_id, **back_args),
-        **review_form_context(db),
     )
