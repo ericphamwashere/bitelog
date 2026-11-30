@@ -2,6 +2,8 @@
 
 Your feature: **add, edit, and delete restaurants and dishes, and manage cuisine assignments** (INSERT, UPDATE, DELETE on `restaurants`, `dishes`, `restaurant_cuisine`). General rules are in [CONTRIBUTING.md](../CONTRIBUTING.md), and database setup details are in the [README](../README.md).
 
+> **Update:** pull request #4 added accounts and login to `main`. If you cloned before that, pull `main` and run `pip install -r requirements.txt` again (it adds `bcrypt`).
+
 ## 1. Get set up
 
 1. Accept the invitation: https://github.com/ericphamwashere/bitelog/invitations (sign in as yourself). You need to accept it before you can push.
@@ -24,7 +26,7 @@ Your feature: **add, edit, and delete restaurants and dishes, and manage cuisine
 
    ```powershell
    python scripts/setup_database.py --name bitelog_dev
-   python -m pytest                 # 81 should pass before you change anything
+   python -m pytest                 # all tests should pass before you change anything
    python run.py                    # http://localhost:5000
    ```
 
@@ -74,11 +76,11 @@ Don't change the schema unless the whole team agrees.
 
 - To change a restaurant's cuisines, add and remove `restaurant_cuisine` rows in one transaction. Choose from the existing `cuisines` rows. Your assignment covers the links, so check with the team before adding screens that create or delete cuisines. The name column is `cuisines.cuisine_name`.
 - For edit and delete, check that a row was affected, and show a 404 if not.
-- **There is no login**, so anyone using the app can use your pages. This isn't real security.
+- **Require login** for your add, edit, and delete routes: import `login_required` and `validate_csrf` from `bitelog/auth.py`, and see `bitelog/reviews.py` for an example. Any registered account passes that check, and there is no admin check. Ask the team whether that's acceptable, or whether to limit these pages using `users.role`.
 - **Validate on the server**, not only in HTML: required text isn't blank and fits the column length, the state is exactly 2 letters, the price level is 1 to 4 or empty, and each ID exists. For dish prices, accept only ordinary numbers from 0 to 9999.99. Reject `NaN` and infinity: PostgreSQL's `price >= 0` check lets `NaN` through.
 - **Handle errors** with friendly messages: `psycopg.errors.UniqueViolation`, `CheckViolation`, `ForeignKeyViolation`, `NotNullViolation`, `StringDataRightTruncation`, and `NumericValueOutOfRange`.
 - **Handle database outages** too: unlike `fetch_all`, `db.connection()` doesn't turn them into `DatabaseUnavailable`. Never show raw database errors.
-- Use POST for every change (never a GET link) and redirect after success. Ask for confirmation before deleting. Add CSRF protection to your forms, and agree on one approach with your teammates. If you use sessions or flash messages, set your own `FLASK_SECRET_KEY` in `.env`.
+- Use POST for every change (never a GET link) and redirect after success. Ask for confirmation before deleting. Use the existing CSRF protection: put `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">` in each form and call `validate_csrf()` in each POST route. Set your own random `FLASK_SECRET_KEY` in `.env` so logins survive restarts.
 - Match the existing design: extend `base.html` and reuse the `.panel`, `.btn`, and `.field` classes. Keep edits to existing files small, and list them in your pull request.
 
 ## 5. Test it

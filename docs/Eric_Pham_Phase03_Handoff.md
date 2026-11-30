@@ -87,7 +87,7 @@ The tests create `bitelog_test` and `bitelog_test_migration` on your local serve
 ## Known limitations
 
 - Search/View only. INSERT, UPDATE, and DELETE belong to teammates' features.
-- No login. The detail page shows reviewer names but doesn't identify the current user.
+- No login. The detail page shows reviewer names but doesn't identify the current user. (True when this feature was handed off; pull request #4 later added login.)
 - Shows the 5 most recent reviews per restaurant. There's no pagination, which is fine for 15 restaurants.
 - Built-in Flask dev server. That's fine for the demo; see the README for deployment notes.
 - Migration 001 is applied only to Eric's local database. Each teammate must apply it to their own copy.
