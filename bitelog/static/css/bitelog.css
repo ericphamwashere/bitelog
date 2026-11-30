@@ -76,6 +76,7 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
 }
 .site-nav a:hover, .nav-button:hover { background: var(--surface-2); }
 .site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current="page"] { background: var(--brand-soft); color: var(--brand-dark); }
 .account-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink-3); }
 .nav-button { border: 0; background: transparent; font-family: inherit; line-height: inherit; cursor: pointer; }
 
@@ -244,6 +245,7 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-
 
 .reviews-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .reviews-header h2 { margin-bottom: 0; }
+#reviews-h { scroll-margin-top: 128px; } /* keep the heading clear of the sticky header */
 .reviews-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .reviews { display: grid; gap: 18px; }
 .review { padding-top: 18px; border-top: 1px solid var(--line); }
