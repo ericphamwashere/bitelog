@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Saved Restaurants · BiteLog{% endblock %}
+
+{% block content %}
+<section class="container">
+  <h1>Saved Restaurants</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="panel" role="status">
+          <p>{{ message }}</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if items %}
+    {% for item in items %}
+      <article class="panel">
+        <h2>
+          <a href="{{ url_for('restaurants.detail', restaurant_id=item.restaurant_id) }}">{{ item.name }}</a>
+        </h2>
+        <p>{{ item.address }}, {{ item.city }}, {{ item.state }} {{ item.zip_code }}</p>
+        <p>List: <strong>{{ item.list_type }}</strong></p>
+
+        <form method="post" action="{{ url_for('social.unsave_restaurant') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="restaurant_id" value="{{ item.restaurant_id }}">
+          <input type="hidden" name="list_type" value="{{ item.list_type }}">
+          <button type="submit" class="btn">
+            Remove {{ item.name }} from {{ item.list_type }}
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="panel">
+      <p>You have no saved restaurants yet.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
