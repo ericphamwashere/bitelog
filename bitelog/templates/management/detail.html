@@ -6,6 +6,9 @@
   <a class="back-link" href="{{ url_for('management.index') }}">Back to management</a>
   <section class="panel">
     <h1>{{ restaurant.name }}</h1>
+    {% for message in get_flashed_messages(category_filter=['management_success']) %}
+    <p class="review-notice review_success" role="status">{{ message }}</p>
+    {% endfor %}
     <p>{{ restaurant.city }}, {{ restaurant.state }}</p>
     <a class="btn" href="{{ url_for('management.restaurant_form', restaurant_id=id) }}">Edit restaurant and cuisines</a>
     <a class="btn" href="{{ url_for('management.delete', restaurant_id=id) }}">Delete restaurant</a>

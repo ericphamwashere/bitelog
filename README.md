@@ -4,7 +4,7 @@ BiteLog is a restaurant discovery and review web app. CSE 412 (Database Manageme
 
 It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `bitelog` database from Phase 02, with the `cuisines.cuisine_name` correction from Phase 03 (migration 001).
 
-> **Status:** Restaurant Search & View (Eric Pham) and Review Management with accounts (Andy Le) are implemented and merged. Follow-up review tests, validation, and error handling were added by Eric Pham in [pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission. Restaurant & Dish Management (Zoe Miller) and Saved Restaurants & User Follows (Adam Cabezas) are assigned and not yet verified. See [docs/Team_Role_Allocation.md](docs/Team_Role_Allocation.md).
+> **Status:** Restaurant Search & View (Eric Pham) and Review Management with accounts (Andy Le) are implemented and merged. Follow-up review tests, validation, and error handling were added by Eric Pham in [pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission. Restaurant & Dish Management (Zoe Miller, [pull request #12](https://github.com/ericphamwashere/bitelog/pull/12)) and Saved Restaurants & User Follows (Adam Cabezas, [pull request #11](https://github.com/ericphamwashere/bitelog/pull/11)) are implemented. Eric Pham fixed integration problems in Adam's branch in [pull request #13](https://github.com/ericphamwashere/bitelog/pull/13). See [docs/Team_Role_Allocation.md](docs/Team_Role_Allocation.md).
 
 ## Current features
 
@@ -20,8 +20,26 @@ It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `b
 | Reset / filter chips | "Reset" and "Clear all" clear everything; each chip removes one filter | |
 | Empty and error states | A helpful no-results message, and a friendly page when the database is down | |
 | `/health` | JSON check that the app can reach PostgreSQL and the schema is up to date | `SELECT 1` |
+| Manage restaurants (admins) | Add, edit and delete restaurants; assign cuisines with checkboxes; confirmation page before deleting | `INSERT`, `UPDATE`, `DELETE` on `restaurants` and `restaurant_cuisine` |
+| Manage dishes (admins) | Add, edit and delete the dishes on a restaurant's menu; prices from 0 to 9999.99 | `INSERT`, `UPDATE`, `DELETE` on `dishes` |
+| Saved restaurants | Signed-in users save a restaurant to Favorites or Want to try, remove it, and see their lists on **Saved** | `INSERT`, `DELETE`, `SELECT` on `saved_restaurant` |
+| Follow users | Search other users, follow and unfollow them, see follower counts | `INSERT`, `DELETE`, `SELECT` on `follow` |
 
 Restaurant search and listing queries are read-only. Registration and review management use parameterized INSERT, UPDATE, and DELETE statements inside transactions.
+
+### Restaurant and dish management (admins only)
+
+Only accounts whose `role` is `admin` see **Manage restaurants** in the navigation, and the server returns 403 to everyone else, whatever the page shows. Signing up creates an ordinary user. For a **local, disposable** database, make your own account an admin with:
+
+```powershell
+psql -d bitelog_demo -c "UPDATE users SET role = 'admin' WHERE username = 'your_username';"
+```
+
+Deleting a restaurant also deletes its dishes, cuisine assignments, reviews and saved entries (the schema uses `ON DELETE CASCADE`), so the confirmation page says so. Users and cuisines are never deleted by it.
+
+### Saved restaurants and follows
+
+Signed-in users get **Saved** and **Users** in the navigation. On a restaurant page, choose a list and **Save restaurant**; the same page shows a button to remove it from each list it is on. A restaurant's "Saved by" number counts each user once, even if they use both lists. Following yourself, following someone twice, or acting on a missing record is rejected with a clear message.
 
 ### Accounts and reviews
 
@@ -139,6 +157,8 @@ Each person uses their own local PostgreSQL database and `.env`.
 bitelog/            Flask app
   auth.py           sign-up, login, logout, CSRF
   reviews.py        review pages and add/edit/delete
+  management.py     admin-only restaurant, dish and cuisine management (/manage)
+  social.py         saved restaurants and follows (/saved, /users, /follow)
   demo.py           synthetic demo account rules
   __init__.py       create_app(), error handlers, /health
   db.py             connection pool + env config

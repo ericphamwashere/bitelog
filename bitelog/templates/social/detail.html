@@ -1,0 +1,29 @@
+{% if g.user %}
+  <div class="panel">
+    <form method="post" action="{{ url_for('social.save_restaurant') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="restaurant_id" value="{{ restaurant.restaurant_id }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <div class="field">
+        <label for="list_type">Save to list</label>
+        <select id="list_type" name="list_type">
+          {% for lt in list_types %}
+            <option value="{{ lt }}">{{ lt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn">Save restaurant</button>
+    </form>
+
+    {% for lt in saved_lists %}
+      <form method="post" action="{{ url_for('social.unsave_restaurant') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="restaurant_id" value="{{ restaurant.restaurant_id }}">
+        <input type="hidden" name="list_type" value="{{ lt }}">
+        <button type="submit" class="btn">
+          Remove {{ restaurant.name }} from {{ lt }}
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+{% endif %}

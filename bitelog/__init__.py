@@ -12,6 +12,8 @@ from flask import Flask, abort, jsonify, render_template, request
 
 from .db import Database, DatabaseUnavailable, conninfo_from_env
 
+from .social import social_bp
+
 MAX_DB_ID = 2_147_483_647  # largest value of a PostgreSQL INTEGER (SERIAL) key
 
 
@@ -79,5 +81,7 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
     @app.errorhandler(500)
     def server_error(_exc):
         return render_template("errors/500.html"), 500
+
+    app.register_blueprint(social_bp)
 
     return app

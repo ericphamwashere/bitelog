@@ -4,6 +4,9 @@
 <div class="container detail">
   <section class="panel">
     <h1>Manage restaurants</h1>
+    {% for message in get_flashed_messages(category_filter=['management_success']) %}
+    <p class="review-notice review_success" role="status">{{ message }}</p>
+    {% endfor %}
     <a class="btn" href="{{ url_for('management.restaurant_form') }}">Add restaurant</a>
     <ul class="menu">
       {% for restaurant in restaurants %}
