@@ -6,7 +6,7 @@ import re
 
 import psycopg
 from psycopg_pool import PoolTimeout
-from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from .auth import login_required, validate_csrf
 from .db import DatabaseUnavailable
@@ -107,6 +107,7 @@ def restaurant_form(restaurant_id=None):
         except ValueError as exc:
             error = str(exc)
         else:
+            flash("Restaurant added." if restaurant_id is None else "Restaurant updated.", "management_success")
             return redirect(_detail_url(saved_restaurant_id), code=303)
     return render_template("management/restaurant_form.html", values=values, cuisines=cuisines,
                            selected=selected, restaurant_id=restaurant_id, error=error), 422 if error else 200
@@ -200,6 +201,7 @@ def dish_form(restaurant_id, dish_id=None):
         except ValueError as exc:
             error = str(exc)
         else:
+            flash("Dish added." if dish_id is None else "Dish updated.", "management_success")
             return redirect(_detail_url(restaurant_id), code=303)
     return render_template("management/dish_form.html", restaurant=restaurant, dish_id=dish_id,
                            values=values, error=error), 422 if error else 200
@@ -229,6 +231,7 @@ def delete(restaurant_id, dish_id=None):
         except ValueError as exc:
             error = str(exc)
         else:
+            flash("Restaurant deleted." if dish is None else "Dish deleted.", "management_success")
             destination = url_for("management.index") if dish is None else _detail_url(restaurant_id)
             return redirect(destination, code=303)
     return render_template("management/delete.html", restaurant=restaurant, dish=dish,
