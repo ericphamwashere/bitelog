@@ -21,6 +21,10 @@
         <a href="{{ url_for('restaurants.index') }}"
            {% if request.endpoint and request.endpoint.startswith('restaurants.') %}aria-current="page"{% endif %}>Restaurants</a>
         {% if g.user %}
+        {% if g.user.role == 'admin' %}
+        <a href="{{ url_for('management.index') }}"
+           {% if request.blueprint == 'management' %}aria-current="page"{% endif %}>Manage restaurants</a>
+        {% endif %}
         <span class="account-name">{{ g.user.display_name }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
