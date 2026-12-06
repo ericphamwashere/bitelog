@@ -56,7 +56,7 @@ def _detail_url(restaurant_id):
 
 
 def _field(values, name, label, limit=None, required=False):
-    value = values.get(name, "").strip()
+    value= values.get(name, "").strip()
     if (required and not value) or "\x00" in value or (limit and len(value) > limit):
         raise ValueError(f"Enter a valid {label}.")
     return value or None
@@ -85,14 +85,14 @@ def detail(restaurant_id):
 def restaurant_form(restaurant_id=None):
     values = _restaurant(restaurant_id) if restaurant_id is not None else {}
     cuisines = _db().fetch_all("SELECT cuisine_id, cuisine_name FROM cuisines ORDER BY cuisine_name")
-    available = {str(row["cuisine_id"]): row["cuisine_id"] for row in cuisines}
-    selected = set()
+    cuisine_options = {str(row["cuisine_id"]): row["cuisine_id"] for row in cuisines}
+    selected =set()
     if restaurant_id is not None and request.method == "GET":
-        links = _db().fetch_all(
+        cuisine_links = _db().fetch_all(
             "SELECT cuisine_id FROM restaurant_cuisine WHERE restaurant_id = %s",
             (restaurant_id,),
         )
-        selected = {str(link["cuisine_id"]) for link in links}
+        selected = {str(link["cuisine_id"]) for link in cuisine_links}
 
     error = None
     if request.method == "POST":
@@ -100,46 +100,55 @@ def restaurant_form(restaurant_id=None):
         selected = set(values.getlist("cuisines"))
         try:
             fields = _restaurant_fields(values)
-            if not selected <= available.keys():
+            if not selected <= cuisine_options.keys():
                 raise ValueError("Select cuisines from the available list.")
-            with _write() as conn:
-                if restaurant_id is None:
-                    row = conn.execute(
-                        "INSERT INTO restaurants (name, address, city, state, zip_code, phone, price_level) "
-                        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING restaurant_id",
-                        fields,
-                    ).fetchone()
-                    saved_id = row["restaurant_id"]
-                else:
-                    _existing(conn.execute(
-                        "UPDATE restaurants SET name=%s, address=%s, city=%s, state=%s, "
-                        "zip_code=%s, phone=%s, price_level=%s WHERE restaurant_id=%s RETURNING restaurant_id",
-                        (*fields, restaurant_id),
-                    ).fetchone())
-                    saved_id = restaurant_id
-                cuisine_ids = sorted(available[key] for key in selected)
-                conn.execute(
-                    "DELETE FROM restaurant_cuisine WHERE restaurant_id = %s AND NOT (cuisine_id = ANY(%s))",
-                    (saved_id, cuisine_ids),
-                )
-                for cuisine_id in cuisine_ids:
-                    conn.execute(
-                        "INSERT INTO restaurant_cuisine (restaurant_id, cuisine_id) VALUES (%s, %s) "
-                        "ON CONFLICT DO NOTHING", (saved_id, cuisine_id),
-                    )
+            cuisine_ids = sorted(cuisine_options[cuisine] for cuisine in selected)
+            saved_restaurant_id = _save_restaurant(restaurant_id, fields, cuisine_ids)
         except ValueError as exc:
             error = str(exc)
         else:
-            return redirect(_detail_url(saved_id), code=303)
+            return redirect(_detail_url(saved_restaurant_id), code=303)
     return render_template("management/restaurant_form.html", values=values, cuisines=cuisines,
                            selected=selected, restaurant_id=restaurant_id, error=error), 422 if error else 200
+
+
+def _save_restaurant(restaurant_id, fields, cuisine_ids):
+    #save restaurants and their cuisine
+    with _write() as conn:
+        if restaurant_id is None:
+            row = conn.execute(
+                "INSERT INTO restaurants (name, address, city, state, zip_code, phone, price_level) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING restaurant_id",
+                fields,
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "UPDATE restaurants SET name=%s, address=%s, city=%s, state=%s, "
+                "zip_code=%s, phone=%s, price_level=%s WHERE restaurant_id=%s RETURNING restaurant_id",
+                (*fields, restaurant_id),
+            ).fetchone()
+        saved_restaurant_id =_existing(row)["restaurant_id"]
+
+        # Remove unchecked cuisines and add checked ones that aren't linked yet.
+        conn.execute(
+            "DELETE FROM restaurant_cuisine WHERE restaurant_id = %s AND NOT (cuisine_id = ANY(%s))",
+            (saved_restaurant_id, cuisine_ids),
+            
+        )
+        for cuisine_id in cuisine_ids:
+            conn.execute(
+                "INSERT INTO restaurant_cuisine (restaurant_id, cuisine_id) VALUES (%s, %s) "
+                "ON CONFLICT DO NOTHING",
+                (saved_restaurant_id, cuisine_id),
+            )
+    return saved_restaurant_id
 
 
 def _restaurant_fields(values):
     state = _field(values, "state", "state", 2, required=True)
     if not re.fullmatch(r"[A-Za-z]{2}", state):
         raise ValueError("Enter a two-letter state abbreviation.")
-    level = values.get("price_level", "")
+    level= values.get("price_level", "")
     if level not in ("", "1", "2", "3", "4"):
         raise ValueError("Select a price level from 1 to 4.")
     return (
@@ -154,7 +163,8 @@ def _restaurant_fields(values):
 
 
 def _dish(restaurant_id, dish_id):
-    return _existing(_db().fetch_one(
+    #ensure dish belongs to correct restaurant!
+        return _existing(_db().fetch_one(
         "SELECT * FROM dishes WHERE restaurant_id = %s AND dish_id = %s",
         (restaurant_id, dish_id),
     ))
@@ -205,7 +215,8 @@ def delete(restaurant_id, dish_id=None):
         try:
             with _write() as conn:
                 if dish is None:
-                    result = conn.execute(
+                    # PostgreSQL deletes rows that depend on this restaurant too
+                    result= conn.execute(
                         "DELETE FROM restaurants WHERE restaurant_id=%s RETURNING restaurant_id",
                         (restaurant_id,),
                     )
