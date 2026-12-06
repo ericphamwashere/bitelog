@@ -18,7 +18,7 @@
   <form method="get" action="{{ url_for('social.users_directory') }}" class="panel">
     <div class="field">
       <label for="q">Search by username or display name</label>
-      <input type="search" id="q" name="q" value="{{ q }}" maxlength="100">
+      <input type="search" id="q" name="q" value="{{ q }}" maxlength="50">
     </div>
     <button type="submit" class="btn">Search</button>
   </form>
@@ -33,7 +33,7 @@
           <form method="post" action="{{ url_for('social.unfollow_user') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="following_id" value="{{ person.user_id }}">
-            <input type="hidden" name="q" value="{{ q }}">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
             <button type="submit" class="btn">
               Unfollow {{ person.display_name }} (@{{ person.username }})
             </button>
@@ -42,7 +42,7 @@
           <form method="post" action="{{ url_for('social.follow_user') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="following_id" value="{{ person.user_id }}">
-            <input type="hidden" name="q" value="{{ q }}">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
             <button type="submit" class="btn">
               Follow {{ person.display_name }} (@{{ person.username }})
             </button>

@@ -134,7 +134,7 @@ def get_restaurant(db: Database, restaurant_id: int) -> dict | None:
                ), ARRAY[]::varchar[]) AS cuisines,
                (SELECT ROUND(AVG(rating), 1) FROM reviews WHERE restaurant_id = r.restaurant_id) AS avg_rating,
                (SELECT COUNT(*) FROM reviews WHERE restaurant_id = r.restaurant_id) AS review_count,
-               (SELECT COUNT(*) FROM saved_restaurant WHERE restaurant_id = r.restaurant_id) AS saved_count
+               (SELECT COUNT(DISTINCT user_id) FROM saved_restaurant WHERE restaurant_id = r.restaurant_id) AS saved_count
         FROM restaurants r
         WHERE r.restaurant_id = %(id)s
     """

@@ -53,7 +53,8 @@ def _redirect_back(default_endpoint, **values):
     if "\x00" in target:
         return redirect(url_for(default_endpoint, **values))
     parsed = urlparse(target)
-    if target.startswith("/") and not target.startswith("//") and not parsed.netloc:
+    if (target.startswith("/") and not target.startswith("//") and "\\" not in target
+            and not parsed.netloc):
         return redirect(target)
     return redirect(url_for(default_endpoint, **values))
 
@@ -115,6 +116,9 @@ def users_directory():
                 """
                 SELECT u.user_id,
                        u.username,
+                       u.display_name,
+                       (SELECT COUNT(*) FROM follow fc
+                        WHERE fc.following_id = u.user_id) AS follower_count,
                        EXISTS (
                            SELECT 1
                            FROM follow f
@@ -123,11 +127,12 @@ def users_directory():
                        ) AS is_following
                 FROM users u
                 WHERE u.user_id <> %s
-                  AND (%s = '' OR u.username ILIKE %s ESCAPE '\\')
+                  AND (%s = '' OR u.username ILIKE %s ESCAPE '\\'
+                       OR u.display_name ILIKE %s ESCAPE '\\')
                 ORDER BY u.username
                 LIMIT 50
                 """,
-                (user_id, user_id, q, pattern),
+                (user_id, user_id, q, pattern, pattern),
             )
             found = cur.fetchall()
 

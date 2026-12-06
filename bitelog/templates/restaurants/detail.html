@@ -101,6 +101,9 @@
         </dl>
 
         {% if g.user %}
+        {% for category, message in get_flashed_messages(with_categories=true, category_filter=['success', 'info', 'error']) %}
+        <p class="review-notice {{ 'review_error' if category == 'error' else 'review_success' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+        {% endfor %}
         <form method="post" action="{{ url_for('social.save_restaurant') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
@@ -109,7 +112,7 @@
             <label for="list_type">Save to list</label>
             <select id="list_type" name="list_type">
               {% for lt in list_types %}
-                <option value="{{ lt }}">{{ lt }}</option>
+                <option value="{{ lt }}">{{ lt|replace('_', ' ')|capitalize }}</option>
               {% endfor %}
             </select>
           </div>
@@ -122,11 +125,24 @@
           <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
           <input type="hidden" name="list_type" value="{{ lt }}">
           <button type="submit" class="btn btn-ghost">
-            Remove {{ r.name }} from {{ lt }}
+            Remove from {{ lt|replace('_', ' ')|capitalize }}
           </button>
         </form>
         {% endfor %}
         {% endif %}
+      </section>
+
+      <section class="panel" aria-labelledby="ratings-h">
+        <h2 id="ratings-h">Rating breakdown</h2>
+        <ul class="bars">
+          {% for stars, total in breakdown.items() %}
+          <li>
+            <span class="bar-label">{{ stars }} &#9733;</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (100 * total / r.review_count)|round(0) if r.review_count else 0 }}%"></span></span>
+            <span class="bar-count">{{ total }}</span>
+          </li>
+          {% endfor %}
+        </ul>
       </section>
     </aside>
   </div>

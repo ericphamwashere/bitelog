@@ -6,6 +6,7 @@ from flask import Blueprint, abort, current_app, redirect, render_template, requ
 
 from . import queries
 from .db import Database
+from .social import VALID_LIST_TYPES
 
 bp = Blueprint("restaurants", __name__)
 
@@ -49,29 +50,21 @@ def detail(restaurant_id: int):
 
     saved_lists = []
     if getattr(g, "user", None):
-        with db.connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT list_type
-                    FROM saved_restaurant
-                    WHERE user_id = %s AND restaurant_id = %s
-                    ORDER BY list_type
-                    """,
-                    (g.user["user_id"], restaurant_id),
-                )
-                saved_lists = [row["list_type"] for row in cur.fetchall()]
+        saved_lists = [row["list_type"] for row in db.fetch_all(
+            "SELECT list_type FROM saved_restaurant "
+            "WHERE user_id = %s AND restaurant_id = %s ORDER BY list_type",
+            (g.user["user_id"], restaurant_id),
+        )]
 
     # Keep the visitor's search so "Back to results" returns to the same list.
     back_args = _search_args()
     return render_template(
         "restaurants/detail.html",
         r=restaurant,
-        restaurant=restaurant,
         dishes=queries.get_dishes(db, restaurant_id),
         breakdown=queries.get_rating_breakdown(db, restaurant_id),
         reviews=queries.get_recent_reviews(db, restaurant_id),
-        list_types=["favorites", "want_to_try"],
+        list_types=sorted(VALID_LIST_TYPES),
         saved_lists=saved_lists,
         back_url=url_for("restaurants.index", **back_args),
         reviews_url=url_for("reviews.index", restaurant_id=restaurant_id, **back_args),

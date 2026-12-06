@@ -15,6 +15,13 @@
     {% endif %}
   {% endwith %}
 
+  <nav class="panel" aria-label="Saved lists">
+    <a href="{{ url_for('social.saved_restaurants') }}" {% if not list_type %}aria-current="page"{% endif %}>All</a>
+    {% for lt in list_types %}
+    · <a href="{{ url_for('social.saved_restaurants', list_type=lt) }}" {% if list_type == lt %}aria-current="page"{% endif %}>{{ lt|replace('_', ' ')|capitalize }}</a>
+    {% endfor %}
+  </nav>
+
   {% if items %}
     {% for item in items %}
       <article class="panel">
@@ -22,14 +29,14 @@
           <a href="{{ url_for('restaurants.detail', restaurant_id=item.restaurant_id) }}">{{ item.name }}</a>
         </h2>
         <p>{{ item.address }}, {{ item.city }}, {{ item.state }} {{ item.zip_code }}</p>
-        <p>List: <strong>{{ item.list_type }}</strong></p>
+        <p>List: <strong>{{ item.list_type|replace('_', ' ')|capitalize }}</strong></p>
 
         <form method="post" action="{{ url_for('social.unsave_restaurant') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="restaurant_id" value="{{ item.restaurant_id }}">
           <input type="hidden" name="list_type" value="{{ item.list_type }}">
           <button type="submit" class="btn">
-            Remove {{ item.name }} from {{ item.list_type }}
+            Remove from {{ item.list_type|replace('_', ' ')|capitalize }}
           </button>
         </form>
       </article>
