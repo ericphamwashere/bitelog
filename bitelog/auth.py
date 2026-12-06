@@ -42,7 +42,7 @@ def load_user():
         return
     if session.get("user_id") is not None:
         g.user = current_app.extensions["bitelog_db"].fetch_one(
-            "SELECT user_id, display_name FROM users WHERE user_id = %s",
+            "SELECT user_id, display_name, role FROM users WHERE user_id = %s",
             (session["user_id"],),
         )
         if g.user is None:
