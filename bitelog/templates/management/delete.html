@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set kind = 'dish' if dish else 'restaurant' %}
+{% block title %}Delete {{ kind }} · BiteLog{% endblock %}
+{% block content %}
+<div class="container detail">
+  <section class="panel">
+    <h1>Delete {{ dish.dish_name if dish else restaurant.name }}?</h1>
+    {% if dish %}
+    <p>This removes the dish from {{ restaurant.name }}’s menu.</p>
+    {% else %}
+    <p>This also removes the restaurant’s dishes, cuisine assignments, reviews, and saved entries.</p>
+    {% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary">Delete {{ kind }}</button>
+      <a href="{{ url_for('management.detail', restaurant_id=restaurant.restaurant_id) }}">Cancel</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set heading = "Edit restaurant and cuisines" if restaurant_id is not none else "Add restaurant" %}
+{% block title %}{{ heading }} · BiteLog{% endblock %}
+{% block content %}
+<div class="container detail">
+  <section class="panel">
+    <h1>{{ heading }}</h1>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for name, label, length, required in [
+        ('name', 'Restaurant name', 100, true), ('address', 'Address', 150, true),
+        ('city', 'City', 50, true), ('state', 'State', 2, true),
+        ('zip_code', 'ZIP code', 10, true), ('phone', 'Phone', 20, false)
+      ] %}
+      <p class="field">
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" value="{{ values.get(name) or '' }}"
+               maxlength="{{ length }}" {% if required %}required{% endif %}
+               {% if name == 'state' %}pattern="[A-Za-z]{2}"{% endif %}>
+      </p>
+      {% endfor %}
+      <p class="field">
+        <label for="price_level">Price level</label>
+        <select id="price_level" name="price_level">
+          <option value="">Unspecified</option>
+          {% for level in range(1, 5) %}
+          <option value="{{ level }}" {% if values.get('price_level')|string == level|string %}selected{% endif %}>{{ '$' * level }}</option>
+          {% endfor %}
+        </select>
+      </p>
+      <fieldset>
+        <legend>Cuisines</legend>
+        <ul class="tags">
+          {% for cuisine in cuisines %}
+          <li><label><input type="checkbox" name="cuisines" value="{{ cuisine.cuisine_id }}"
+                 {% if cuisine.cuisine_id|string in selected %}checked{% endif %}> {{ cuisine.cuisine_name }}</label></li>
+          {% endfor %}
+        </ul>
+      </fieldset>
+      <p>
+        <button type="submit" class="btn btn-primary">Save restaurant</button>
+        <a href="{{ url_for('management.detail', restaurant_id=restaurant_id) if restaurant_id is not none else url_for('management.index') }}">Cancel</a>
+      </p>
+    </form>
+  </section>
+</div>
+{% endblock %}

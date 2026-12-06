@@ -43,11 +43,12 @@ def create_app(db: Database | None = None, config: dict | None = None) -> Flask:
         atexit.register(db.close)
     app.extensions["bitelog_db"] = db
 
-    from . import auth, filters, restaurants, reviews
+    from . import auth, filters, management, restaurants, reviews
     filters.register(app)
     app.register_blueprint(restaurants.bp)
     app.register_blueprint(reviews.bp)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(management.bp)
 
     @app.before_request
     def reject_oversized_ids():
