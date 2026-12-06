@@ -85,6 +85,17 @@ This creates a **new** database and loads [database/phase03/](database/phase03/)
 
 You can do the same thing in pgAdmin: create the database, then run the three `database/phase03` files in order in the Query Tool.
 
+### Restore from the SQL dump (alternative to the setup script)
+
+[database/dump/bitelog_phase03_dump.sql](database/dump/bitelog_phase03_dump.sql) is a plain-SQL `pg_dump` of the final schema (with `cuisine_name`) and the 152 sample rows. It contains no demo or admin accounts, no passwords and no private data. It restores into an **empty** database:
+
+```powershell
+createdb -U postgres bitelog_restored
+psql -U postgres -d bitelog_restored -v ON_ERROR_STOP=1 -f database/dump/bitelog_phase03_dump.sql
+```
+
+Then set `BITELOG_DB_NAME=bitelog_restored` and run `python run.py`. To use the demo accounts, restore into a database whose name ends in `_demo` (for example `bitelog_demo`) and run `python scripts/create_demo_account.py --name bitelog_demo`.
+
 ### Demo accounts
 
 For grading and demonstrations, you can add two synthetic accounts to a separate **local demo database**:
