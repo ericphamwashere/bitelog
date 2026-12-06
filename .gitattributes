@@ -1,0 +1,2 @@
+# The dump holds COPY data: keep LF line endings on every platform
+database/dump/*.sql text eol=lf
