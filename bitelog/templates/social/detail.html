@@ -1,5 +1,3 @@
-<p>Saved by {{ restaurant.saved_count }} user{{ 's' if restaurant.saved_count != 1 }}</p>
-
 {% if g.user %}
   <div class="panel">
     <form method="post" action="{{ url_for('social.save_restaurant') }}">

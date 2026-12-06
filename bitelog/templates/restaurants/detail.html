@@ -99,19 +99,34 @@
           <div><dt>Price</dt><dd>{% if r.price_level %}{{ price(r.price_level) }}{% else %}Not listed{% endif %}</dd></div>
           <div><dt>Saved by</dt><dd>{{ r.saved_count }} BiteLog user{{ 's' if r.saved_count != 1 }}</dd></div>
         </dl>
-      </section>
 
-      <section class="panel" aria-labelledby="ratings-h">
-        <h2 id="ratings-h">Rating breakdown</h2>
-        <ul class="bars">
-          {% for stars, total in breakdown.items() %}
-          <li>
-            <span class="bar-label">{{ stars }} &#9733;</span>
-            <span class="bar-track"><span class="bar-fill" style="width: {{ (100 * total / r.review_count)|round(0) if r.review_count else 0 }}%"></span></span>
-            <span class="bar-count">{{ total }}</span>
-          </li>
-          {% endfor %}
-        </ul>
+        {% if g.user %}
+        <form method="post" action="{{ url_for('social.save_restaurant') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
+          <input type="hidden" name="next" value="{{ request.full_path }}">
+          <div class="field">
+            <label for="list_type">Save to list</label>
+            <select id="list_type" name="list_type">
+              {% for lt in list_types %}
+                <option value="{{ lt }}">{{ lt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Save restaurant</button>
+        </form>
+
+        {% for lt in saved_lists %}
+        <form method="post" action="{{ url_for('social.unsave_restaurant') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
+          <input type="hidden" name="list_type" value="{{ lt }}">
+          <button type="submit" class="btn btn-ghost">
+            Remove {{ r.name }} from {{ lt }}
+          </button>
+        </form>
+        {% endfor %}
+        {% endif %}
       </section>
     </aside>
   </div>
