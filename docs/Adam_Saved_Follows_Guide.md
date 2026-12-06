@@ -43,7 +43,7 @@ Your feature: **save and unsave restaurants, and follow and unfollow users** (IN
 
    The setup script only creates a new database. It stops if the name already exists. The tests **drop and recreate** `bitelog_test` and `bitelog_test_migration`, so don't keep anything in databases with those names.
 
-5. Try the login. Open http://localhost:5000, choose **Sign up**, create your own local account, and log in. The sample users have no documented passwords. For a demonstration, you can also use the [demo account](../README.md#demo-account), which needs its own `_demo` database.
+5. Try the login. Open http://localhost:5000, choose **Sign up**, create your own local account, and log in. The sample users have no documented passwords. For a demonstration, you can also use the [demo account](../README.md#demo-accounts), which needs its own `_demo` database.
 
 ## 2. Read these first
 
