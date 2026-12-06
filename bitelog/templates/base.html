@@ -29,6 +29,8 @@
         {% else %}
         <a href="{{ url_for('auth.login') }}">Log in</a>
         <a href="{{ url_for('auth.register') }}">Sign up</a>
+        <a href="{{ url_for('social.saved_restaurants') }}">Saved</a>
+        <a href="{{ url_for('social.users_directory') }}">People</a>
         {% endif %}
       </nav>
     </div>
