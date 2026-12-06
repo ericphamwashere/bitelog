@@ -17,10 +17,13 @@
         <span class="brand-name">Bite<span>Log</span></span>
       </a>
       <nav class="site-nav" aria-label="Main">
-        {# Teammates: add links for your pages here (e.g. Saved, Following). #}
         <a href="{{ url_for('restaurants.index') }}"
            {% if request.endpoint and request.endpoint.startswith('restaurants.') %}aria-current="page"{% endif %}>Restaurants</a>
         {% if g.user %}
+        <a href="{{ url_for('social.saved_restaurants') }}"
+           {% if request.endpoint == 'social.saved_restaurants' %}aria-current="page"{% endif %}>Saved</a>
+        <a href="{{ url_for('social.users_directory') }}"
+           {% if request.endpoint == 'social.users_directory' %}aria-current="page"{% endif %}>Users</a>
         <span class="account-name">{{ g.user.display_name }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -29,8 +32,6 @@
         {% else %}
         <a href="{{ url_for('auth.login') }}">Log in</a>
         <a href="{{ url_for('auth.register') }}">Sign up</a>
-        <a href="{{ url_for('social.saved_restaurants') }}">Saved</a>
-        <a href="{{ url_for('social.users_directory') }}">People</a>
         {% endif %}
       </nav>
     </div>
