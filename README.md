@@ -29,7 +29,7 @@ Restaurant search and listing queries are read-only. Registration and review man
 
 ### Restaurant and dish management (admins only)
 
-Only accounts whose `role` is `admin` see **Manage restaurants** in the navigation, and the server returns 403 to everyone else, whatever the page shows. Signing up creates an ordinary user. For a **local, disposable** database, make your own account an admin with:
+Only accounts whose `role` is `admin` see **Manage restaurants** in the navigation, and the server returns 403 to everyone else, whatever the page shows. Signing up creates an ordinary user. To try these pages, use the **`demo_admin`** account from the [demo accounts](#demo-accounts) below. You can also promote your own account in a **local, disposable** database:
 
 ```powershell
 psql -d bitelog_demo -c "UPDATE users SET role = 'admin' WHERE username = 'your_username';"
@@ -45,7 +45,7 @@ Signed-in users get **Saved** and **Users** in the navigation. On a restaurant p
 
 Visitors can browse restaurants and all reviews without an account. Choose **Sign up** to create an account, then log in. The review popup automatically uses the signed-in account; each account can review a restaurant once. Your own reviews show **Edit** and **Delete** controls on the restaurant and all-reviews pages. Editing opens a prefilled popup; deleting asks for confirmation. Ownership is checked by the server for both actions. **Log out** ends the session.
 
-Passwords are stored as bcrypt hashes, matching the existing seeded accounts. The seed users' passwords are not documented; sign up for your own account, or add the [demo account](#demo-account). Review descriptions are limited to 5,000 characters, checked by the server. Registration uses the existing `users` table and requires no migration.
+Passwords are stored as bcrypt hashes, matching the existing seeded accounts. The seed users' passwords are not documented; sign up for your own account, or add the [demo account](#demo-accounts). Review descriptions are limited to 5,000 characters, checked by the server. Registration uses the existing `users` table and requires no migration.
 
 Set a private, random `FLASK_SECRET_KEY` in `.env` so sessions remain valid across server restarts. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. If it is missing or still a placeholder, the app generates a temporary key at startup. For hosting over HTTPS, also set `BITELOG_HTTPS=1` to enable secure session cookies.
 
@@ -85,15 +85,16 @@ This creates a **new** database and loads [database/phase03/](database/phase03/)
 
 You can do the same thing in pgAdmin: create the database, then run the three `database/phase03` files in order in the Query Tool.
 
-### Demo account
+### Demo accounts
 
-For grading and demonstrations, you can add one synthetic account to a separate **local demo database**:
+For grading and demonstrations, you can add two synthetic accounts to a separate **local demo database**:
 
-| Username | Password |
-|---|---|
-| `demo_reviewer` | `BiteLog-Demo-Only-2026` |
+| Account | Username | Password | Can do |
+|---|---|---|---|
+| Ordinary user | `demo_reviewer` | `BiteLog-Demo-Only-2026` | Browse, reviews, saved restaurants, follows. Gets 403 on `/manage`. |
+| Administrator | `demo_admin` | `BiteLog-Admin-Demo-2026` | Everything above, plus **Manage restaurants** (restaurants, dishes, cuisines). |
 
-This password is public on purpose and protects nothing real. The account is an ordinary user, and the script creates it only in a database on your own computer whose name ends in `_demo`. It doesn't change the sample users. Don't use this password anywhere else, and don't host a database that contains the account.
+These passwords are public on purpose and protect nothing real. The script creates the accounts only in a database on your own computer whose name ends in `_demo`; it refuses any other database name and any remote host. It never changes the sample users, and it never promotes an existing account (if `demo_admin` already exists with another role, it stops). Don't use these passwords anywhere else, and don't host a database that contains these accounts. Your real `bitelog` database is never touched.
 
 From the `bitelog` folder, with the virtual environment active and `.env` set up:
 
@@ -104,7 +105,7 @@ $env:BITELOG_DB_NAME = "bitelog_demo"     # macOS/Linux: export BITELOG_DB_NAME=
 python run.py
 ```
 
-Log in at http://localhost:5000/auth/login. The demo account starts with no reviews, so you can add, edit, and delete one on any restaurant. Running the second command again restores the documented password; it keeps any reviews the account has written. If your `.env` sets `DATABASE_URL`, remove that line first, because it overrides `BITELOG_DB_NAME`. In a new terminal, set `BITELOG_DB_NAME` again.
+Log in at http://localhost:5000/auth/login. The demo user starts with no reviews, so you can add, edit, and delete one on any restaurant. Log in as `demo_admin` to add, edit, and delete restaurants and dishes. Running the second command again restores the documented passwords; it keeps anything the accounts have written. If your `.env` sets `DATABASE_URL`, remove that line first, because it overrides `BITELOG_DB_NAME`. In a new terminal, set `BITELOG_DB_NAME` again.
 
 ### Run
 
@@ -129,7 +130,7 @@ python -m pytest -v
 | `tests/test_reviews.py` | Review listing and navigation | One test |
 | `tests/test_review_management.py` | Sign-up, login, logout, adding, editing and deleting reviews, ownership, CSRF, input validation, database outages | Most tests |
 | `tests/test_review_layout.py` | Long review text never causes sideways scrolling at 320, 390, 820, and 1440 px (real browser; skipped without Microsoft Edge or Playwright's Chromium) | No |
-| `tests/test_demo_account.py` | Where the demo account may be created, and that it can log in and manage a review | Some tests |
+| `tests/test_demo_account.py` | Where the demo accounts may be created, that the user can manage a review, that the admin can manage restaurants and the user cannot, and that no existing account is promoted | Some tests |
 
 The integration tests build their **own** databases (`bitelog_test` from the Phase 03 scripts, `bitelog_test_migration` from the original Phase 02 scripts). They never write to `bitelog`. A session guard compares row counts in `bitelog` before and after the run and fails the run if anything changed. If PostgreSQL isn't reachable, those tests are skipped. The latest run is saved in [docs/test_results.txt](docs/test_results.txt).
 
