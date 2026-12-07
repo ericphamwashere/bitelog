@@ -40,13 +40,13 @@ git fetch origin
 git switch -c feature/<your-name>-<feature> origin/main
 ```
 
-Branches for the features still being built: `feature/zoe-restaurant-dish-management` and `feature/adam-saved-follows`. Review Management was merged from `feature/andy-reviews`.
+All four assigned features are merged (branches `feature/eric-restaurant-search`, `feature/andy-reviews`, `feature/zoe-restaurant-dish-management` and `feature/adam-saved-follows`).
 
 ## 4. Add your feature without overwriting others
 
 - Put your routes in a **new file**, `bitelog/<feature>.py`, as a Flask Blueprint, and register it in `create_app()` in `bitelog/__init__.py` (one line).
 - Put your templates in `bitelog/templates/<feature>/`, extend `base.html`, and add your nav link where `base.html` marks the spot.
-- For writes, use `current_app.extensions["bitelog_db"].connection()` inside a transaction, with bound parameters only (`%s`, never f-strings). See the handoff in `docs/Eric_Pham_Phase03_Handoff.md`.
+- For writes, use `current_app.extensions["bitelog_db"].connection()` inside a transaction, with bound parameters only (`%s`, never f-strings). See `README.md` and the existing code in `bitelog/queries.py` and `bitelog/social.py` for examples.
 - Use the existing login: protect POST routes with `login_required` and `validate_csrf` from `bitelog/auth.py`, and take the signed-in user from `g.user`. Don't build a second login or user selector.
 - Add tests in `tests/test_<feature>.py`. Use the `conn` or `client` fixtures, which run on an isolated test database and never touch your real `bitelog`.
 - Keep edits to shared files (`base.html`, `__init__.py`, the CSS) small, and mention them in your PR.

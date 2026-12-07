@@ -4,7 +4,7 @@ BiteLog is a restaurant discovery and review web app. CSE 412 (Database Manageme
 
 It's built with Python, Flask, and PostgreSQL 17, and it uses the eight-table `bitelog` database from Phase 02, with the `cuisines.cuisine_name` correction from Phase 03 (migration 001).
 
-> **Status:** Restaurant Search & View (Eric Pham) and Review Management with accounts (Andy Le) are implemented and merged. Follow-up review tests, validation, and error handling were added by Eric Pham in [pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission. Restaurant & Dish Management (Zoe Miller, [pull request #12](https://github.com/ericphamwashere/bitelog/pull/12)) and Saved Restaurants & User Follows (Adam Cabezas, [pull request #11](https://github.com/ericphamwashere/bitelog/pull/11)) are implemented. Eric Pham fixed integration problems in Adam's branch in [pull request #13](https://github.com/ericphamwashere/bitelog/pull/13). See [docs/Team_Role_Allocation.md](docs/Team_Role_Allocation.md).
+> **Status:** All four features are complete, merged and integrated: Restaurant Search & View (Eric Pham), Authentication & Review Management (Andy Le), Restaurant & Dish Management (Zoe Miller, [pull request #12](https://github.com/ericphamwashere/bitelog/pull/12)) and Saved Restaurants & User Follows (Adam Cabezas, [pull request #11](https://github.com/ericphamwashere/bitelog/pull/11)). Eric Pham also added follow-up review tests, validation and error handling ([pull request #8](https://github.com/ericphamwashere/bitelog/pull/8), with Andy's permission) and fixed integration problems in Adam's branch ([pull request #13](https://github.com/ericphamwashere/bitelog/pull/13)). The final PostgreSQL dump is in `database/dump/`, and the 258 automated tests pass.
 
 ## Current features
 
@@ -181,9 +181,9 @@ bitelog/            Flask app
 database/phase02/   Phase 02 schema + seed scripts (unchanged copies, for reference)
 database/phase03/   Same scripts with cuisine_name (used for new databases)
 database/migrations Phase 03 migration + rollback
-scripts/            setup_database.py, create_demo_account.py, take_screenshots.py
+scripts/            setup_database.py, create_demo_account.py
 tests/              pytest suite
-docs/               handoff, team table, screenshots, test results
+docs/               teammate guides and handoff notes, team table, screenshots, test results
 ```
 
 ## Deploying later (optional)
